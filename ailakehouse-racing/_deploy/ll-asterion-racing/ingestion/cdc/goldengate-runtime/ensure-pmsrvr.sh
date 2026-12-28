@@ -41,7 +41,7 @@ ensure_pmsrvr_config() {
 }
 
 wait_for_runtime_health() {
-  local deployment="${OGG_DEPLOYMENT:-PeakGearCDC}"
+  local deployment="${OGG_DEPLOYMENT:-AsterionCDC}"
   local url="http://127.0.0.1:8080/services/${deployment}/adminsrvr/v2/config/health"
   local attempts="${GOLDENGATE_RUNTIME_HEALTH_ATTEMPTS:-18}"
   local admin="${OGG_ADMIN:-}"

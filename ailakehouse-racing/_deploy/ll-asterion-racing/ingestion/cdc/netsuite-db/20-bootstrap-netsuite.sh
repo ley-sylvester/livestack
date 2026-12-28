@@ -173,30 +173,30 @@ END;
 
 MERGE INTO NETSUITE.CUSTOMERS target
 USING (
-  SELECT 'NS10001' SOURCE_CUSTOMER_ID, 'Maya Chen' CUSTOMER_NAME, 'B2C' CUSTOMER_TYPE, 'maya.chen@peakgear.example' EMAIL, '+1-415-555-0101' PHONE, 'GOLD' LOYALTY_TIER, 'Trail Running' MARKET_SEGMENT, 34 AGE, 118500 INCOME, TIMESTAMP '2024-01-12 09:30:00' REGISTRATION_DATE FROM dual UNION ALL
-  SELECT 'NS10002', 'Jordan Ellis', 'B2C', 'jordan.ellis@trailmail.example', '+1-503-555-0184', 'SILVER', 'Outdoor Fitness', 41, 94200, TIMESTAMP '2023-11-03 14:15:00' FROM dual UNION ALL
-  SELECT 'NS10003', 'Priya Nair', 'B2B', 'priya.nair@summitco.example', '+1-650-555-0128', 'PLATINUM', 'Corporate Wellness', 38, 164000, TIMESTAMP '2022-08-19 10:45:00' FROM dual UNION ALL
-  SELECT 'NS10004', 'Diego Ramirez', 'B2C', 'diego.ramirez@outdoorhub.example', '+1-512-555-0142', 'BRONZE', 'Cycling', 29, 72000, TIMESTAMP '2025-02-07 16:20:00' FROM dual UNION ALL
-  SELECT 'NS10005', 'Avery Brooks', 'B2C', 'avery.brooks@peakgear.example', '+1-206-555-0193', 'GOLD', 'Hiking', 46, 132750, TIMESTAMP '2023-04-22 11:10:00' FROM dual UNION ALL
-  SELECT 'NS10006', 'Noah Stein', 'B2B', 'noah.stein@northclub.example', '+1-312-555-0165', 'SILVER', 'Team Sports', 52, 109400, TIMESTAMP '2021-12-14 13:05:00' FROM dual UNION ALL
-  SELECT 'NS10007', 'Lina Okafor', 'B2C', 'lina.okafor@trailmail.example', '+1-404-555-0119', 'PLATINUM', 'Performance Training', 31, 151200, TIMESTAMP '2024-07-09 08:55:00' FROM dual UNION ALL
-  SELECT 'NS10008', 'Sofia Martinez', 'B2C', 'sofia.martinez@peakgear.example', '+1-786-555-0136', 'SILVER', 'Yoga', 27, 68500, TIMESTAMP '2025-01-28 15:40:00' FROM dual UNION ALL
-  SELECT 'NS10009', 'Ethan Park', 'B2C', 'ethan.park@outdoorhub.example', '+1-213-555-0181', 'GOLD', 'Climbing', 36, 124300, TIMESTAMP '2022-10-05 12:25:00' FROM dual UNION ALL
-  SELECT 'NS10010', 'Amara Johnson', 'B2B', 'amara.johnson@urbanfit.example', '+1-646-555-0177', 'BRONZE', 'Retail Partner', 44, 98750, TIMESTAMP '2023-06-17 09:05:00' FROM dual UNION ALL
-  SELECT 'NS10011', 'Felix Weber', 'B2C', 'felix.weber@summitco.example', '+1-720-555-0123', 'SILVER', 'Skiing', 39, 116800, TIMESTAMP '2024-12-02 17:30:00' FROM dual UNION ALL
-  SELECT 'NS10012', 'Nora Haddad', 'B2C', 'nora.haddad@peakgear.example', '+1-617-555-0162', 'GOLD', 'Running', 33, 105600, TIMESTAMP '2023-09-25 10:00:00' FROM dual UNION ALL
-  SELECT 'NS10013', 'Kai Thompson', 'B2C', 'kai.thompson@trailmail.example', '+1-808-555-0149', 'BRONZE', 'Surf Training', 25, 59300, TIMESTAMP '2025-03-18 14:50:00' FROM dual UNION ALL
-  SELECT 'NS10014', 'Elena Rossi', 'B2B', 'elena.rossi@alpineworks.example', '+1-303-555-0198', 'PLATINUM', 'Wholesale', 48, 188200, TIMESTAMP '2022-05-31 11:35:00' FROM dual UNION ALL
-  SELECT 'NS10015', 'Marcus Green', 'B2C', 'marcus.green@outdoorhub.example', '+1-901-555-0115', 'SILVER', 'Basketball', 42, 87400, TIMESTAMP '2021-07-16 13:45:00' FROM dual UNION ALL
-  SELECT 'NS10016', 'Tessa Morgan', 'B2C', 'tessa.morgan@peakgear.example', '+1-602-555-0188', 'GOLD', 'Triathlon', 37, 143900, TIMESTAMP '2024-03-08 09:25:00' FROM dual UNION ALL
-  SELECT 'NS10017', 'Ravi Shah', 'B2B', 'ravi.shah@fitfleet.example', '+1-214-555-0166', 'SILVER', 'Corporate Fitness', 45, 129500, TIMESTAMP '2023-01-20 12:10:00' FROM dual UNION ALL
-  SELECT 'NS10018', 'Isla Campbell', 'B2C', 'isla.campbell@trailmail.example', '+1-801-555-0172', 'BRONZE', 'Camping', 28, 64100, TIMESTAMP '2025-04-04 16:05:00' FROM dual UNION ALL
-  SELECT 'NS10019', 'Owen Miller', 'B2C', 'owen.miller@summitco.example', '+1-314-555-0131', 'GOLD', 'Golf', 54, 158700, TIMESTAMP '2022-09-13 10:30:00' FROM dual UNION ALL
-  SELECT 'NS10020', 'Grace Turner', 'B2C', 'grace.turner@peakgear.example', '+1-704-555-0191', 'SILVER', 'Women Fitness', 32, 93400, TIMESTAMP '2024-05-27 08:40:00' FROM dual UNION ALL
-  SELECT 'NS10021', 'Leo Svensson', 'B2B', 'leo.svensson@nordictrail.example', '+1-971-555-0157', 'PLATINUM', 'Outdoor Retail', 50, 201600, TIMESTAMP '2021-11-11 15:55:00' FROM dual UNION ALL
-  SELECT 'NS10022', 'Hannah Bauer', 'B2C', 'hannah.bauer@outdoorhub.example', '+1-414-555-0124', 'BRONZE', 'Family Recreation', 40, 81200, TIMESTAMP '2023-08-06 11:50:00' FROM dual UNION ALL
-  SELECT 'NS10023', 'Mateo Alvarez', 'B2C', 'mateo.alvarez@trailmail.example', '+1-915-555-0186', 'GOLD', 'Soccer', 30, 101900, TIMESTAMP '2024-10-21 14:35:00' FROM dual UNION ALL
-  SELECT 'NS10024', 'Chloe Bennett', 'B2C', 'chloe.bennett@peakgear.example', '+1-615-555-0169', 'SILVER', 'Pilates', 35, 97750, TIMESTAMP '2022-02-24 09:15:00' FROM dual
+  SELECT 'NS10001' SOURCE_CUSTOMER_ID, 'Powertrain Crew 1' CUSTOMER_NAME, 'B2B' CUSTOMER_TYPE, 'crew01@asterion.example' EMAIL, CAST(NULL AS VARCHAR2(40)) PHONE, 'STANDARD' LOYALTY_TIER, 'Engineering Operations' MARKET_SEGMENT, CAST(NULL AS NUMBER(3)) AGE, CAST(NULL AS NUMBER(12,2)) INCOME, TIMESTAMP '2026-01-01 00:00:00' REGISTRATION_DATE FROM dual UNION ALL
+  SELECT 'NS10002', 'Race Engineering Crew 1', 'B2B', 'crew02@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10003', 'Instrumentation Crew 1', 'B2B', 'crew03@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10004', 'Inspection Crew 1', 'B2B', 'crew04@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10005', 'Circuit Logistics Crew 1', 'B2B', 'crew05@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10006', 'Assembly Crew 1', 'B2B', 'crew06@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10007', 'Hydraulics Crew 1', 'B2B', 'crew07@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10008', 'Track Support Crew 1', 'B2B', 'crew08@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10009', 'Powertrain Crew 2', 'B2B', 'crew09@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10010', 'Race Engineering Crew 2', 'B2B', 'crew10@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10011', 'Instrumentation Crew 2', 'B2B', 'crew11@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10012', 'Inspection Crew 2', 'B2B', 'crew12@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10013', 'Circuit Logistics Crew 2', 'B2B', 'crew13@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10014', 'Assembly Crew 2', 'B2B', 'crew14@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10015', 'Hydraulics Crew 2', 'B2B', 'crew15@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10016', 'Track Support Crew 2', 'B2B', 'crew16@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10017', 'Powertrain Crew 3', 'B2B', 'crew17@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10018', 'Race Engineering Crew 3', 'B2B', 'crew18@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10019', 'Instrumentation Crew 3', 'B2B', 'crew19@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10020', 'Inspection Crew 3', 'B2B', 'crew20@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10021', 'Circuit Logistics Crew 3', 'B2B', 'crew21@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10022', 'Assembly Crew 3', 'B2B', 'crew22@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10023', 'Hydraulics Crew 3', 'B2B', 'crew23@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual UNION ALL
+  SELECT 'NS10024', 'Track Support Crew 3', 'B2B', 'crew24@asterion.example', NULL, 'STANDARD', 'Engineering Operations', NULL, NULL, TIMESTAMP '2026-01-01 00:00:00' FROM dual
 ) source
 ON (target.SOURCE_CUSTOMER_ID = source.SOURCE_CUSTOMER_ID)
 WHEN MATCHED THEN UPDATE SET

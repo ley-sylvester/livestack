@@ -1,20 +1,59 @@
-# Data Catalog and AI Assist
+# Data Catalog and Table AI Assist
 
-How far above or below its operating limit was the fuel pump on each lap? Use the telemetry you prepared in [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-silver.md) to create a view in your own Oracle schema. In F2, your agent will query that saved view for a specific case, car and lap.
+After [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-silver.md), use the curated fuel-pump telemetry to create and verify `AIEL_PUMP_LAPS`. The workshop calls this lab **Data Catalog and AI Table Explain**. The explanation comes from the **AI Assist** response in the **Table AI Assist** recipe.
 
-## Explore the telemetry and draft your view
+## Inspect the table and draft the view
 
-1. Open **Catalog → Data Catalog**. Choose **Open Data Studio**, enter Catalog and locate `PG.AIEL_PUMP_SOURCE`. Inspect its columns and preview the observation for `ASTERION-R1`, car `01`, lap `46`.
-2. In your own words, ask AI Assist to explain the two temperature fields and draft SQL for a view named `AIEL_PUMP_LAPS`. The view should retain every source row and all seven source columns, and add a numeric `DELTA_C` in degrees Celsius. A positive value should mean the pump exceeded its limit.
-3. In the recipe, request a derived numeric column named `DELTA_C`. Inspect the generated expression: subtract `LIMIT_C` from `PUMP_TEMP_C`. If the recipe shows only a SELECT preview, use that reviewed projection in your learner-owned CREATE VIEW statement in the worksheet. A recipe preview alone does not publish a view. Inspect the draft before running it. Which reading is the baseline? What would the derived value mean for a lap below the limit? Check that the draft preserves the case, car and lap key, pressure and flow, and has no filter that would discard a reading. Revise the draft if needed.
+1. In Asterion Racing, open **Catalog → Data Catalog → Open Data Studio**. Sign in with the displayed `PG` credentials, or use your assigned Oracle learner account if you are following the Foundation event path.
+2. In Data Studio, open **Catalog** and search for `AIEL_PUMP_SOURCE` in schema `PG`. Review **Columns** and preview `ASTERION-R1`, car `01`, lap `46`.
+3. Open **AI Assist**, select **Create View**, and enter `AIEL_PUMP_LAPS` as **Target Name**. Open **Add Step → Add or replace column**, enter the prompt, and click **Ask AI**.
 
-## Create and query your view
+   ```text
+   Explain what one row represents in AIEL_PUMP_SOURCE.
+   Keep every source row and all seven source columns.
+   Add a numeric column named DELTA_C that subtracts LIMIT_C from PUMP_TEMP_C.
+   Show the SQL for review.
+   ```
 
-1. In **Process → Transform Iceberg Data**, use **Open SQL worksheet to inspect AIEL_PUMP_SOURCE** if you need a worksheet. Confirm your sign-in with `SELECT USER FROM dual;`. As the assigned learner, run your reviewed view definition against `PG.AIEL_PUMP_SOURCE`. Creating the persistent view in your schema publishes the F1 artifact.
-2. Query your view for case `ASTERION-R1`, car `01`, lap `46`. Apply that selection in your verification query. Compare the returned row with the source.
+4. Compare the explanation with the table details. In **New Column**, confirm the name `DELTA_C`, the expression `PUMP_TEMP_C - LIMIT_C`, and that the draft retains every source row and all seven source columns. If the recipe is ready, save the reviewed step and recipe, click **Create View**, and confirm.
 
-   | CASE_ID | CAR_ID | LAP_NO | PUMP_TEMP_C | LIMIT_C | PRESSURE_BAR | FLOW_LPH | DELTA_C |
-   | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | ASTERION-R1 | `01` | 46 | 138 | 125 | 3.2 | 74 | +13 |
+## Verify the saved view
 
-3. Explain the **+13°C** result using the two source measurements. Keep your view for the **save view** scene. You will verify its owner there and record the handoff for F2.
+1. Open **Development → SQL** under the same account. If AI Assist created the view, continue to the ownership query. Use the definition below only if AI Assist was unavailable, produced only a preview, or did not create the view. A separately assigned learner account needs `CREATE VIEW` and direct read access to `PG.AIEL_PUMP_SOURCE`.
+
+   ```sql
+   CREATE VIEW AIEL_PUMP_LAPS AS
+   SELECT p.*, p.PUMP_TEMP_C - p.LIMIT_C AS DELTA_C
+   FROM PG.AIEL_PUMP_SOURCE p;
+   ```
+
+2. Run this query to verify the owner and view name.
+
+   ```sql
+   SELECT USER AS VIEW_OWNER, VIEW_NAME
+   FROM USER_VIEWS
+   WHERE VIEW_NAME = 'AIEL_PUMP_LAPS';
+   ```
+
+3. Run this query to verify the lap-46 observation.
+
+   ```sql
+   SELECT CASE_ID, CAR_ID, LAP_NO, PUMP_TEMP_C, LIMIT_C,
+          PRESSURE_BAR, FLOW_LPH, DELTA_C
+   FROM AIEL_PUMP_LAPS
+   WHERE CASE_ID = 'ASTERION-R1'
+     AND CAR_ID = '01'
+     AND LAP_NO = 46;
+   ```
+
+4. Confirm that the view belongs to your signed-in account. For car `01` on lap `46`, the result should show **138 °C** against a **125 °C** limit, **3.2 bar** pressure, **74 L/h** flow, and **`DELTA_C = 13`**. Return to Catalog and confirm the view appears under the verified owner.
+
+## Foundation F2 handoff
+
+For Foundation F2 only, keep the view in the same reservation and save its verified owner and name as `foundation.schema` and `foundation.view` in your private checkpoint. Reopen the checkpoint to confirm the values. Keep the reservation’s assigned AIDP external catalog reference with the handoff so F2 can locate the view through its Oracle reader. F2 records that catalog as `foundation.external_catalog`.
+
+## Acknowledgements
+
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

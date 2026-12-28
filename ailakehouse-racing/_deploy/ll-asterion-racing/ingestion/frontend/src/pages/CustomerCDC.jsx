@@ -208,6 +208,8 @@ export default function CustomerCDC() {
 
   const simulationCustomer = lastSimulation?.sourceCustomer;
   const replication = lastSimulation?.replication;
+  const applyingChange = runtimeRunning && source.connected && target.connected
+    && (busyAction === 'insert' || busyAction === 'update');
   const simulationDisabled = !source.connected || !baselineSynced || !runtimeRunning || Boolean(busyAction);
 
   return (
@@ -248,7 +250,7 @@ export default function CustomerCDC() {
             <div>
               <span>Password</span>
               <div className="credential-copy-row">
-                <strong>{ggPassword || 'Not configured'}</strong>
+                <strong>{ggPassword ? '••••••••' : 'Not configured'}</strong>
                 <CopySecretButton value={ggPassword} label="GoldenGate Studio password" />
               </div>
             </div>
@@ -298,15 +300,15 @@ export default function CustomerCDC() {
 
           <div className={`cdc-simulation-result ${baselineSynced ? 'is-replicated' : ''}`}>
             <div>
-              <StatusPill connected={baselineSynced} label={baselineSynced ? 'Baseline Synced' : 'Baseline Pending'} />
-              <strong>{baselineSynced ? 'Baseline ready for CDC' : 'Baseline is not synchronized'}</strong>
+              <StatusPill connected={baselineSynced} label={baselineSynced ? 'Baseline Synced' : applyingChange ? 'Replication Pending' : 'Baseline Pending'} />
+              <strong>{baselineSynced ? 'Baseline ready for CDC' : applyingChange ? 'Waiting for the Bronze mirror' : 'Baseline is not synchronized'}</strong>
               <span>{sourceRowCount} NetSuite rows, {targetRowCount} Bronze rows</span>
             </div>
-            <p>
+            {!applyingChange && <p>
               {runtimeRunning
                 ? 'Use the NetSuite actions to generate a new customer change.'
                 : 'Open GoldenGate Studio and start the pipeline before generating the next customer change.'}
-            </p>
+            </p>}
           </div>
         </div>
 
@@ -347,13 +349,16 @@ export default function CustomerCDC() {
               Start the GoldenGate Studio pipeline before inserting customers.
             </p>
           )}
-          {!baselineSynced && (
+          {applyingChange && (
+            <p role="status">GoldenGate is applying the customer change to the Bronze mirror.</p>
+          )}
+          {!baselineSynced && !applyingChange && (
             <p className="streaming-error">
               Baseline tables must be synchronized before the CDC scenario can start.
             </p>
           )}
 
-          {lastSimulation && (
+          {lastSimulation && !applyingChange && (
             <div className={`cdc-simulation-result ${replication?.replicated ? 'is-replicated' : ''}`}>
               <div>
                 <StatusPill connected={Boolean(replication?.replicated)} label={replication?.replicated ? 'Replicated' : 'Pending'} />

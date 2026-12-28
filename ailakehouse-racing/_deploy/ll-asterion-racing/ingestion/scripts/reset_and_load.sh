@@ -50,7 +50,7 @@ done
 
 # ── Print summary ──────────────────────────────────────────────
 echo "=============================================="
-echo " PeakGear Sporting Goods — Data Reset & Load"
+echo " Asterion Racing — Data Reset & Load"
 echo "=============================================="
 echo "  DB user    : $ORACLE_USER"
 echo "  Connection : $ORACLE_CONNECTION_STRING"

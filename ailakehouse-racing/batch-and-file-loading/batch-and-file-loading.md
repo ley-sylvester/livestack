@@ -1,17 +1,14 @@
-
 # Batch and File Loading Ingest
 
 ## Introduction
 
-**Asterion Racing** receives engineering, procurement, and operational data from multiple source systems. Some data arrives continuously, while other data arrives in files, such as component master extracts and inventory snapshots.
+**Asterion Racing** receives some data continuously and other data in files. Streaming handles live events, while batch loading brings in files such as component master extracts and inventory snapshots.
 
-Without a repeatable file-loading process, component records can become inconsistent across engineering, procurement, and logistics systems.
+This scene loads a component master file into the **Bronze** layer before the data is cleaned or reshaped. Bronze preserves the source records so that later processing can be traced back to the file.
 
-This scene loads a component master file into the **Bronze** layer before the data is cleaned or transformed. Bronze preserves source records so that subsequent processing remains traceable.
+The example uses `product_master_raw.csv`. It contains component identifiers, names, categories, prices, costs, and weights used in procurement and inventory planning.
 
-The example uses `product_master_raw.csv`. It contains component identifiers, descriptions, categories, prices, costs, weights, and other attributes used in procurement and inventory planning.
-
-**Oracle Database Actions Data Studio** provides the **Data Load** workflow. It reads the component master CSV from **OCI Object Storage** and loads it into an Oracle AI Database table in the Bronze layer.
+**Oracle Database Actions Data Studio** provides the **Data Load** workflow. It reads the component master CSV from **OCI Object Storage** and writes it to a Bronze table.
 
 Estimated Time: **10 minutes**
 
@@ -19,15 +16,14 @@ Estimated Time: **10 minutes**
 
 In this scene, you will:
 
-- Load a component master file into the Bronze layer.
-- Review the source file and loading settings.
-- Verify the loaded records using SQL.
-- Identify component identifiers that require standardization.
-- See how batch data supports subsequent Silver and Gold processing.
+- Bring a component master file into the Bronze layer.
+- Review the file and its settings before loading it.
+- Start the file load.
+- Verify the row count and distinct normalized SKUs in the Bronze table.
 
 ## Task 1: Open the Batch & File Loading demo
 
-![Asterion screenshot placeholder: Sidebar navigation showing Ingest and Batch & File Loading](images/task-1-open-batch-file-loading.png)
+![Ingest menu with Batch & File Loading](images/placeholder-asterion-task-1-1.png)
 
 Open the **Batch & File Loading** demo:
 
@@ -35,137 +31,122 @@ Open the **Batch & File Loading** demo:
 2. Select **Batch & File Loading (Data Studio)**.
 3. Confirm that the page displays **Load Bronze data with Data Studio**.
 
-![Asterion screenshot placeholder: Batch and File Loading page showing login information, Object Storage URL, and Open Data Studio](images/task-1-bronze-load-page.png)
+## Task 2: Open Data Studio from the LiveStack page
 
-The page provides the database login information and the OCI Object Storage URL required for the file load.
-
-## Task 2: Open Data Studio
+![Open Data Studio button on the Batch & File Loading page](images/placeholder-asterion-task-2-1.png)
 
 Open **Data Studio** from the LiveStack page:
 
 1. Click **Open Data Studio**.
 2. Sign in to Database Actions with the displayed `PG` username and password.
-3. Open **Data Studio** and select **Data Load**.
-4. Click the **Load Data** tile to start a new loading job.
+3. Keep the LiveStack tab open so you can copy the Object Storage URL in Task 4.
 
-![Asterion screenshot placeholder: Database Actions Data Studio showing the Load Data tile](images/task-2-open-data-load.png)
+## Task 3: Choose Data Load in Database Actions
 
-Keep the LiveStack page open so that you can return to it to copy the Object Storage URL.
+![Load Data tile in Data Studio](images/placeholder-asterion-task-3-1.png)
 
-## Task 3: Locate the component master file
+Choose **Data Load** in **Database Actions**:
 
-1. In Data Load, select **Cloud Store**.
-2. Return to the LiveStack page and click **Copy URL**.
-3. Paste the Object Storage URL into the public URL field in Data Studio.
+1. In Database Actions, open **Data Studio**.
+2. Select **Data Load**.
+3. Click the **Load Data** tile to start a new loading job.
+
+## Task 4: Enter the Object Storage PAR URL
+
+![Cloud Store URL field and Bronze file list](images/placeholder-asterion-task-4-cloud-store-par.png)
+
+Enter the Object Storage pre-authenticated request (PAR) URL:
+
+1. Select **Cloud Store**.
+2. Return to the LiveStack tab. Under **Object Storage prefix**, click **Copy URL**.
+3. In Data Studio, locate **Select Cloud Store Location or enter public URL**. Paste the PAR URL into the **Enter an object store URL** field.
 4. Press **Enter** to list the available Bronze files.
+5. If the **No Credential Found** banner appears, continue. The PAR grants temporary read access to the supplied prefix without requiring public bucket access.
 
-![Asterion screenshot placeholder: Cloud Store public URL and available Bronze files](images/task-3-object-storage-files.png)
+## Task 5: Select the component master CSV
 
-5. Locate `product_master_raw.csv`.
-6. Double-click the file, or drag it into the loading job panel.
+![Cloud Store file list with product_master_raw.csv selected](images/placeholder-asterion-task-5-select-component-master.png)
 
-![Asterion screenshot placeholder: Component master CSV added to the loading job](images/task-3-select-component-master-file.png)
+Select the component master CSV:
 
-**Note:** The Object Storage URL is a pre-authenticated request (PAR). The **No Credential Found** banner is expected when using this public URL workflow.
+1. In the Cloud Store file list, locate `product_master_raw.csv`.
+2. Select only `product_master_raw.csv` for this walkthrough.
 
-## Task 4: Review the load settings and preview the data
+## Task 6: Add the file and review settings
 
-1. Confirm that the loading job shows `product_master_raw.csv`.
-2. Click **Review Settings**.
-3. Review the following settings:
+![Component master job card with Review Settings](images/placeholder-asterion-task-6-review-settings.png)
 
-    | Setting | Value |
-    | --- | --- |
-    | Destination schema | `PG` |
-    | Table Name | `PRODUCT_MASTER_RAW` |
-    | Column header row | Checked |
-    | Field delimiter | Comma |
+Add the file and review the load settings:
 
-![Asterion screenshot placeholder: Review Settings showing the target table and CSV settings](images/task-4-review-target-table.png)
+1. Double-click `product_master_raw.csv`, or drag it into the loading job panel.
+2. Confirm that the job card shows `product_master_raw.csv`.
+3. Click **Review Settings**.
 
-4. Select **Preview**.
-5. Confirm that the file contains 14 columns, including:
+## Task 7: Confirm the Bronze table name and CSV header
 
-    - `RAW_SKU`
-    - `PRODUCT_NAME`
-    - `CATEGORY`
-    - `LIST_PRICE`
-    - `COST`
-    - `WEIGHT_KG`
-    - `RECORD_STATUS`
+![Table Name, Column header row, and Field delimiter settings](images/placeholder-asterion-task-7-target-and-csv-settings.png)
 
-6. Review the component records and confirm that the fields are separated correctly.
+Confirm the Bronze table name and CSV header settings:
 
-![Asterion screenshot placeholder: Component master CSV preview showing component identifiers, descriptions, costs, and weights](images/task-4-preview-component-master.png)
+1. Confirm that the destination schema is `PG` and **Table Name** is `PRODUCT_MASTER_RAW`.
+2. Confirm that **Column header row** is checked.
+3. Confirm that **Field delimiter** is **Comma**.
+4. If `PRODUCT_MASTER_RAW` already exists, use an unused practice table name such as `PRODUCT_MASTER_RAW_DEMO`. Use that name in Task 10.
 
-**Note:** Some component identifiers may contain differences in capitalization or whitespace. Preserve these source values in Bronze. They can be standardized during Silver processing.
+    ```text
+    <copy>
+    PRODUCT_MASTER_RAW_DEMO
+    </copy>
+    ```
 
-If `PRODUCT_MASTER_RAW` already exists, review the loading action before continuing. To avoid modifying existing data, use a temporary table name such as `PRODUCT_MASTER_RAW_DEMO`.
+## Task 8: Preview the component master file
 
-7. Close the settings dialog.
+![Component master preview with SKUs, prices, costs, and weights](images/placeholder-asterion-task-8-component-master-preview.png)
 
-## Task 5: Start the file load
+Preview the component master file before loading it:
 
-1. Confirm that the loading job shows `product_master_raw.csv`.
+1. Select **Preview**.
+2. Confirm that the preview shows 14 source columns and that fields such as `RAW_SKU`, `PRODUCT_NAME`, `CATEGORY`, `LIST_PRICE`, `COST`, and `WEIGHT_KG` appear in separate columns.
+3. Close the settings dialog after the preview and table settings look correct.
+
+## Task 9: Start the load
+
+![Start button for the component master loading job](images/placeholder-asterion-task-9-start-component-load.png)
+
+Start the file load:
+
+1. Confirm that the job card still shows `product_master_raw.csv`.
 2. Click **Start**.
+3. Wait for Database Actions to finish the load. Confirm that the job completed successfully and check the accepted and rejected row counts.
 
-![Asterion screenshot placeholder: Component master loading job showing the Start button](images/task-5-start-load.png)
+## Task 10: Verify the loaded Bronze table
 
-3. Wait for Database Actions to complete the load.
-4. Review the loading results and confirm that the records were loaded successfully.
+![SQL worksheet for verifying the Bronze load](images/placeholder-asterion-task-10-1.png)
 
-![Asterion screenshot placeholder: Completed component master load showing loading results](images/task-5-load-results.png)
-
-The supplied component master file contains **91 data rows**.
-
-**Note:** Before repeating a load, review the destination table and loading action. Appending the same file again can introduce duplicate records.
-
-## Task 6: Verify the loaded Bronze table
+Verify the loaded **Bronze** table:
 
 1. Return to the Database Actions Launchpad.
 2. Open **Development**.
 3. Select **SQL**.
 4. Click **Open**.
-
-![Asterion screenshot placeholder: Database Actions Launchpad showing the SQL Worksheet](images/task-6-open-sql-worksheet.png)
-
-5. Run the following SQL statement:
+5. Run the query for the table you loaded. If you used a practice table in Task 7, replace `PRODUCT_MASTER_RAW` with that table name.
 
     ```sql
+    <copy>
     SELECT COUNT(*) AS loaded_rows,
            COUNT(DISTINCT UPPER(TRIM(raw_sku))) AS normalized_skus
-    FROM product_master_raw;
+    FROM PRODUCT_MASTER_RAW;
+    </copy>
     ```
 
-    If you used a temporary table name, replace `PRODUCT_MASTER_RAW` with `PRODUCT_MASTER_RAW_DEMO`.
-
-6. Review the results.
-
-    | Measurement | Expected result |
-    | --- | ---: |
-    | Loaded rows | 91 |
-    | Distinct normalized SKUs | 88 |
-
-![Asterion screenshot placeholder: SQL Worksheet showing 91 loaded rows and 88 normalized SKUs](images/task-6-verify-bronze-records.png)
-
-The difference between the two counts shows why component identifiers need to be standardized before the data is used in subsequent processing.
-
-The query calculates the normalized SKU count without modifying the original Bronze records.
-
-**Note:** The expected counts apply to one complete load of the supplied file into an empty table. Results may differ if the data has been refreshed or the file has been loaded more than once.
+6. For one complete load into an empty table, confirm **91 loaded rows** and **88 distinct normalized SKUs**. The query trims spaces and ignores case when counting SKUs. The source values remain in Bronze.
 
 ## Conclusion: Business Outcome
 
-Batch and file loading gives Asterion Racing a controlled way to bring source files into the AI Lakehouse.
-
-The component master CSV is the Bronze starting point. It preserves the original component records before standardization and validation.
-
-Silver processing can standardize component identifiers, identify duplicate records, and validate component attributes. Gold data products can then support procurement planning, component availability analysis, inventory management, and engineering decisions.
-
-For Asterion, batch data follows the same lakehouse process as streaming and change data capture, from source ingestion to operational use.
+Batch and file loading gives Asterion Racing a repeatable way to bring component master extracts into the AI Lakehouse. Bronze preserves the source records. Silver can standardize component identifiers and validate attributes. Gold can serve that data to procurement, inventory, and engineering applications.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

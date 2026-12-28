@@ -253,11 +253,35 @@ test('full data inventory excludes the four provisioning baseline CSV tables', (
   const fullTables = service.getFullDataTables(inventory);
   const fullTableNames = new Set(fullTables.map((table) => table.tableName));
 
-  assert.equal(inventory.length, 30);
-  assert.equal(fullTables.length, 26);
+  const inventoryNames = new Set(inventory.map((table) => table.tableName));
+  const csvFiles = new Set(inventory.map((table) => table.csvFile));
+  const retired = [
+    ['CLOUD_INGEST_LOG$', 'CLOUD_INGEST_LOG.csv'],
+    ['CONVERSATION_TIME', 'CONVERSATION_TIME.csv'],
+    ['PIPELINE$27$417_STATUS', 'PIPELINE_27_417_STATUS.csv'],
+    ['PIPELINE$30$497_STATUS', 'PIPELINE_30_497_STATUS.csv'],
+    ['NATE_STORM_PATH', 'NATE_STORM_PATH.csv'],
+    ['STORE_STORM_50KM', 'STORE_STORM_50KM.csv'],
+    ['FACT_PROCUREMENT_ALL', 'FACT_PROCUREMENT_ALL.csv'],
+    ['AILHEMPLOYEE', 'AILHEMPLOYEE.csv'],
+    ['CUSTOMEREXTENSION', 'CUSTOMEREXTENSION.csv'],
+    ['CUSTOMER_SEGMENT', 'CUSTOMER_SEGMENT.csv'],
+    ['DIM_TIME', 'DIM_TIME.csv'],
+    ['REPLACE_TXN_ID', 'REPLACE_TXN_ID.csv'],
+    ['STORE_GEO', 'STORE_GEO.csv'],
+  ];
+  for (const [tableName, csvFile] of retired) {
+    assert.equal(inventoryNames.has(tableName), false);
+    assert.equal(csvFiles.has(csvFile), false);
+  }
+
+  assert.equal(inventory.length, 17);
+  assert.equal(fullTables.length, 13);
   for (const tableName of service.BASELINE_TABLE_NAMES) {
+    assert.equal(inventoryNames.has(tableName), true);
     assert.equal(fullTableNames.has(tableName), false);
   }
+  assert.equal(fullTableNames.has('FACT_PROCUREMENT'), true);
   assert.equal(fullTableNames.has('FACT_SALES'), true);
   assert.equal(fullTableNames.has('DIM_CUSTOMER'), true);
 });
@@ -283,13 +307,13 @@ test('load column resolution rejects older typed tables with generated identity 
 
 test('job status mapping reports demo, running, and complete progress consistently', () => {
   assert.deepEqual(
-    service.mapJobStatus(null, [], 26),
+    service.mapJobStatus(null, [], 13),
     {
       status: 'demo',
       progress: 0,
       message: 'Provisioned demo data is loaded. Full warehouse data has not been requested.',
       completedTables: 0,
-      totalTables: 26,
+      totalTables: 13,
       rowsLoaded: 0,
       currentTable: null,
     }
@@ -298,22 +322,22 @@ test('job status mapping reports demo, running, and complete progress consistent
   const running = service.mapJobStatus({
     STATUS: 'RUNNING',
     MESSAGE: 'Loading FACT_SALES.csv...',
-    COMPLETED_TABLES: 13,
-    TOTAL_TABLES: 26,
+    COMPLETED_TABLES: 9,
+    TOTAL_TABLES: 13,
     ROWS_LOADED: 1000000,
     CURRENT_TABLE: 'FACT_SALES',
-  }, [], 26);
+  }, [], 13);
   assert.equal(running.status, 'running');
-  assert.equal(running.progress, 50);
+  assert.equal(running.progress, 69);
   assert.equal(running.currentTable, 'FACT_SALES');
 
   const complete = service.mapJobStatus({
     STATUS: 'COMPLETE',
     MESSAGE: 'Full warehouse data set loaded.',
-    COMPLETED_TABLES: 26,
-    TOTAL_TABLES: 26,
+    COMPLETED_TABLES: 13,
+    TOTAL_TABLES: 13,
     ROWS_LOADED: 2602915,
-  }, [], 26);
+  }, [], 13);
   assert.equal(complete.status, 'complete');
   assert.equal(complete.progress, 100);
 });

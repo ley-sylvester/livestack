@@ -4,7 +4,7 @@
 
 **Welcome to LiveLabs.**
 
-You have successfully created a LiveLabs Sandbox environment. This sandbox is the temporary cloud environment where you open and run the Asterion Racing experience demo.
+You have successfully created a LiveLabs Sandbox environment. This sandbox is the temporary cloud environment where you open and run the Asterion Racing LiveStack demo.
 
 In this lab, you will find the sandbox login information, open the running LiveStack demo, and learn how to return to your reservation if the browser closes.
 
@@ -37,7 +37,7 @@ Use the following controls to access and manage your sandbox session, then open 
 
     ![View Login Info](./images/view-login-info-2.png " ")
 
-    > **Note:** Use Mark Complete only after you have finished the Asterion Racing demo and all hands-on exercises. If you are still working through the workshop, leave the reservation open and continue to the next task.
+    > **Note:** Use **Mark Complete** only after you finish the LiveStack demo. If you are still working through the scenes, leave the reservation open and continue with the next task.
 
 
 
@@ -76,4 +76,4 @@ Continue to the next lab.
 
 * **Author** - Kevin Lazarz August 2026
 * **Contributor** - Eugenio Galiano
-* **Last Updated By/Date** - Ley Sylvester December 2026
+* **Last Updated By/Date** - Kevin Lazarz  August 2026

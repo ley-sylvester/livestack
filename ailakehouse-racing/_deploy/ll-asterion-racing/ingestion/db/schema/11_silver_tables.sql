@@ -7,7 +7,7 @@
  */
 
 SET SERVEROUTPUT ON
-PROMPT Creating PeakGear Silver tables...
+PROMPT Creating Asterion Silver tables...
 
 DECLARE
     v_has_product_master_raw NUMBER := 0;
@@ -94,42 +94,6 @@ BEGIN
     ]', 'IDX_SILVER_ORDER_LINES_SIGNAL');
 
     run_ddl(q'[
-        CREATE TABLE silver_inventory (
-            inventory_snapshot_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            snapshot_ts           TIMESTAMP WITH TIME ZONE,
-            location_code         VARCHAR2(80) NOT NULL,
-            location_name         VARCHAR2(200),
-            location_type         VARCHAR2(40),
-            city                  VARCHAR2(100),
-            state                 VARCHAR2(50),
-            sku                   VARCHAR2(50) NOT NULL,
-            on_hand               NUMBER(10),
-            reserved              NUMBER(10),
-            incoming              NUMBER(10),
-            available_qty         NUMBER(10),
-            reorder_point         NUMBER(10),
-            stock_status          VARCHAR2(20),
-            last_restock_date     DATE,
-            created_at            TIMESTAMP DEFAULT SYSTIMESTAMP
-        )
-    ]', 'SILVER_INVENTORY');
-
-    run_ddl(q'[
-        CREATE INDEX idx_silver_inventory_sku
-        ON silver_inventory (sku)
-    ]', 'IDX_SILVER_INVENTORY_SKU');
-
-    run_ddl(q'[
-        CREATE INDEX idx_silver_inventory_location
-        ON silver_inventory (location_code, location_type)
-    ]', 'IDX_SILVER_INVENTORY_LOCATION');
-
-    run_ddl(q'[
-        CREATE INDEX idx_silver_inventory_status
-        ON silver_inventory (stock_status)
-    ]', 'IDX_SILVER_INVENTORY_STATUS');
-
-    run_ddl(q'[
         CREATE TABLE silver_demand_signals (
             signal_id         VARCHAR2(80) PRIMARY KEY,
             observed_at       TIMESTAMP,
@@ -169,35 +133,6 @@ BEGIN
         CREATE INDEX idx_silver_demand_momentum
         ON silver_demand_signals (momentum_flag)
     ]', 'IDX_SILVER_DEMAND_MOMENTUM');
-
-    run_ddl(q'[
-        CREATE TABLE silver_product_images (
-            image_asset_id    NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            sku               VARCHAR2(50) NOT NULL,
-            asset_type        VARCHAR2(40),
-            object_uri        VARCHAR2(1000),
-            file_name         VARCHAR2(300),
-            mime_type         VARCHAR2(100),
-            width             NUMBER(8),
-            height            NUMBER(8),
-            quality_status    VARCHAR2(40),
-            has_image         CHAR(1)
-                              CONSTRAINT chk_silver_images_has_image
-                              CHECK (has_image IN ('Y', 'N')),
-            source_updated_at TIMESTAMP WITH TIME ZONE,
-            created_at        TIMESTAMP DEFAULT SYSTIMESTAMP
-        )
-    ]', 'SILVER_PRODUCT_IMAGES');
-
-    run_ddl(q'[
-        CREATE INDEX idx_silver_product_images_sku
-        ON silver_product_images (sku)
-    ]', 'IDX_SILVER_PRODUCT_IMAGES_SKU');
-
-    run_ddl(q'[
-        CREATE INDEX idx_silver_product_images_quality
-        ON silver_product_images (quality_status, has_image)
-    ]', 'IDX_SILVER_PRODUCT_IMAGES_QUALITY');
 
     SELECT COUNT(*)
     INTO v_has_product_master_raw
@@ -249,4 +184,4 @@ BEGIN
 END;
 /
 
-PROMPT PeakGear Silver table DDL complete.
+PROMPT Asterion Silver table DDL complete.

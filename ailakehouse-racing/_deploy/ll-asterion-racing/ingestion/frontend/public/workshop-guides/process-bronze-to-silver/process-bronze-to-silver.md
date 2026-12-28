@@ -1,35 +1,36 @@
 # Transform Iceberg Data
 
-Trace the fuel-pump observation from the prepared Iceberg source into your Oracle schema. You will run the prepared Data Transforms flow and use the same case, car and lap to compare the reading on both sides.
+Use the prepared Oracle Data Transforms workflow to bring Asterion Racing’s lap-46 fuel-pump observation from Bronze Iceberg into `PG.AIEL_PUMP_SOURCE`, the curated Silver table in Oracle.
 
-## Inspect the source and target
+## Inspect and run the workflow
 
-1. Open **Process → Transform Iceberg Data**. Choose **Open Data Transforms**. Open project `peakgear_medallion` and its prepared workflow `wf_f1_pump_telemetry`.
-2. Inspect the workflow’s SQL step. Its source is the registered Iceberg external table `PG.AIEL_TELEMETRY_ICEBERG`. The step merges into `PG.AIEL_PUMP_SOURCE` on case, car and lap.
-3. In the exercise page’s **Open SQL worksheet to inspect AIEL_PUMP_SOURCE** link, inspect the source before running the workflow:
+1. Click **Open Data Transforms** and sign in with the displayed `PG` credentials. Open **Projects → peakgear_medallion → Workflows → DefaultFolder**, then open `wf_f1_pump_telemetry`.
+2. Open **Load fuel-pump observation**. The SQL step reads `bronze.telemetry` through `PG.AIEL_TELEMETRY_ICEBERG` and merges into `PG.AIEL_PUMP_SOURCE` on case, car, and lap. It inserts new observations and updates measurements for existing keys. It preserves the Celsius values and the text car ID `01`.
+3. Run the prepared workflow and follow the **Job ID** link. Confirm that the workflow and SQL step complete successfully, then verify the actual output in the worksheet.
+
+## Verify the lap-46 observation
+
+1. Click **Open SQL worksheet to inspect AIEL_PUMP_SOURCE** and run the query below.
 
    ```sql
-   SELECT case_id, car_id, lap_no, pump_temp_c, limit_c, pressure_bar, flow_lph
+   SELECT 'Bronze' AS data_stage,
+          case_id, car_id, lap_no, pump_temp_c, limit_c, pressure_bar, flow_lph
    FROM pg.aiel_telemetry_iceberg
-   WHERE case_id = 'ASTERION-R1' AND car_id = '01' AND lap_no = 46;
+   WHERE case_id = 'ASTERION-R1' AND car_id = '01' AND lap_no = 46
+   UNION ALL
+   SELECT 'Curated' AS data_stage,
+          case_id, car_id, lap_no, pump_temp_c, limit_c, pressure_bar, flow_lph
+   FROM pg.aiel_pump_source
+   WHERE case_id = 'ASTERION-R1' AND car_id = '01' AND lap_no = 46
+   ORDER BY data_stage;
    ```
 
-   Keep `'01'` as text. Record the four measurements and their units.
+2. Confirm one Bronze row and one curated row with matching measurements for `ASTERION-R1`, car `01`, lap `46`. The pump measured **138 °C** against a **125 °C** limit, with pressure of **3.2 bar** and flow of **74 L/h**.
 
-| Target column | Oracle type | Meaning |
-| --- | --- | --- |
-| `CASE_ID` | `VARCHAR2(40)` | Engineering case |
-| `CAR_ID` | `VARCHAR2(8)` | Car identifier, including leading zeros |
-| `LAP_NO` | `INTEGER` | Race lap |
-| `PUMP_TEMP_C` | `NUMBER` | Measured fuel-pump temperature in °C |
-| `LIMIT_C` | `NUMBER` | Fuel-pump operating limit in °C |
-| `PRESSURE_BAR` | `NUMBER` | Pressure in bar |
-| `FLOW_LPH` | `NUMBER` | Flow in litres per hour |
+Use `PG.AIEL_PUMP_SOURCE` in **Data Catalog and AI Table Explain** to calculate the **13 °C** difference. **Publish Prepared Data to Iceberg** uses the curated table in a separate exercise.
 
-## Run the transform and compare the observation
+## Acknowledgements
 
-1. Execute the prepared flow. Inspect the run status and errors. The SQL step can show DONE with zero processed rows even when the merged observation exists. Verify the keyed target row and measurements in the worksheet. The summary count alone cannot tell you whether that run inserted or updated it.
-2. In the worksheet, repeat the source query with `FROM pg.aiel_pump_source`. Expect one row for that key. Compare the identifiers and all four measurements with the Iceberg row.
-3. Check your result against the supplied Foundation record. For `ASTERION-R1 / 01 / 46`, the pump measured **138°C** against a **125°C** limit, with pressure of **3.2 bar** and flow of **74 L/h**.
-
-Continue to [Data Catalog and AI Assist](../data-catalog/data-catalog.md) using this target in the same learner schema.
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

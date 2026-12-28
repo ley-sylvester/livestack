@@ -11,7 +11,7 @@ APP_USER="opc"
 NODE_VERSION="24"
 
 echo "=================================================="
-echo " PeakGear Sporting Goods Demo — Deployment"
+echo " Asterion Racing Workshop — Deployment"
 echo "=================================================="
 
 # ── 1. System Dependencies ────────────────────────────────

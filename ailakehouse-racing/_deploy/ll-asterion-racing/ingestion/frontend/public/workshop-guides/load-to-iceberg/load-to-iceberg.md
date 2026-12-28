@@ -1,24 +1,34 @@
 # Publish Prepared Data to Iceberg
 
-After [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-silver.md), use Oracle Data Transforms to publish the curated fuel-pump telemetry from Oracle Autonomous Database to Apache Iceberg. Verify the publication in two places: the Iceberg catalog identifies the published table, and the table data lets you trace the lap-46 observation back to its Oracle source.
+After [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-silver.md), publish prepared Oracle data from the Silver table `PG.AIEL_PUMP_SOURCE` to the Iceberg `gold` namespace. Verify the published telemetry table’s schema and committed snapshot in the REST catalog.
 
-This optional exercise uses the **Apache Iceberg REST catalog** as the publication destination. In the separate F2 lab, the **AIDP external catalog** gives the agent access to your learner-owned Oracle view, `AIEL_PUMP_LAPS`. Keep that F2 handoff pointed to the Oracle view.
+## Inspect and run the prepared load
 
-## 1. Check the Iceberg catalog connection
+1. Click **Open Data Transforms** and sign in with the displayed `PG` credentials. Open **Projects → peakgear → Data Loads → dataLoad**.
+2. Confirm that the Oracle `PG` source includes `AIEL_PUMP_SOURCE` and the inherited `GOLD_PRODUCTS` mapping. Confirm the prepared `pg-iceberg` target in `gold`, **Iceberg incremental** mode, and **Append** for both mappings. If the telemetry mapping is absent, have the prepared load checked before starting it.
+3. If the telemetry target already exists, use the catalog check below to note its current snapshot ID before running the load. If the table has no current snapshot, note that as your baseline.
+4. Validate the load, click **Start** once, and confirm that the job completes successfully. Running **Append** again can add another copy of the source rows.
 
-1. Open project `peakgear` in Oracle Data Transforms and locate the **Apache Iceberg** connection `pg-iceberg` used by the publication load.
-2. Compare its REST catalog endpoint with the one supplied for your reservation. Use the prepared connection. If registration is part of your assigned setup, select **Apache Iceberg**, enter the supplied REST URL and use the workshop’s catalog authentication. Test the connection before saving it.
-3. Browse the catalog namespaces and confirm that the connection resolves the workshop’s Iceberg datastores. Identify the `gold` target namespace.
+## Verify the published Iceberg table metadata
 
-## 2. Inspect and run the prepared publication
+1. Use the configured REST base URL from the existing `pg-iceberg` connection. Remove any trailing slash, then append the following path to list the Gold tables.
 
-1. Under **Data Loads**, open `dataLoad`. Keep the inherited `GOLD_PRODUCTS` mapping. If the telemetry mapping is absent, select Oracle source `PG.AIEL_PUMP_SOURCE`, choose target `pg-iceberg` / `gold` and **Append**, then save. Inspect the Oracle source and verify that it exposes the curated fuel-pump observation from the transformation. Record the configured Iceberg target namespace and table name for verification.
-2. Confirm the Gen2 publication settings: **Apache Iceberg** target, **Iceberg incremental** load mode and **Append** target preload action. An additional run can append another copy of the source rows.
-3. Validate the load, run it once, and inspect the job status and any errors. The load reads the Oracle source and writes to the Iceberg target.
+   ```text
+   /v1/namespaces/gold/tables
+   ```
 
-## 3. Verify the published dataset
+2. Find the telemetry identifier as returned by the catalog. Start again from the configured REST base URL and append the following path, substituting the exact identifier if it differs.
 
-1. With the environment owner, verify the published table through the catalog. Record only the format version, snapshot ID, data-file and record counts, and column types. Keep raw catalog responses private because they can include storage credentials. Match the namespace and table identifier to the publication job and inspect the telemetry columns.
-2. Read the published table through the available Iceberg datastore. Locate case `ASTERION-R1`, car `01`, lap `46`. Compare that record with the curated Oracle source: fuel-pump temperature **138°C**, operating limit **125°C**, pressure **3.2 bar**, and flow **74 L/h**. Check that the car identifier retains its leading zero.
+   ```text
+   /v1/namespaces/gold/tables/AIEL_PUMP_SOURCE
+   ```
 
-A committed snapshot confirms publication. If the target declares `PRESSURE_BAR` as `DECIMAL(38,0)`, record a precision mismatch: it cannot store 3.2 bar. Verify the actual Iceberg row before accepting the measurement. Repeating Append will not correct the datatype.
+3. Confirm that the published schema includes the case, car, lap, and measurement fields and that the metadata reports a current snapshot ID. If the table had a current snapshot before the run, confirm that the ID changed.
+
+Keep full catalog responses private. Mask credentials, access tokens, and sensitive storage configuration in screenshots.
+
+## Acknowledgements
+
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

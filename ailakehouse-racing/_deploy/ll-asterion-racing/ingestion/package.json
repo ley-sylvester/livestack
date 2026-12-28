@@ -1,7 +1,7 @@
 {
   "name": "peakgear-sporting-goods-livestack",
   "version": "1.0.0",
-  "description": "PeakGear Sporting Goods Operations, Demand Signals, and Store Fulfillment - Oracle 26ai Converged Database Demo",
+  "description": "Asterion Racing Engineering Operations, Component Demand, and Kit Logistics - Oracle AI Database Workshop",
   "main": "backend/server.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",

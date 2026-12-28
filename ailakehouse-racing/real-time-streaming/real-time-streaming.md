@@ -1,19 +1,12 @@
-
 # Real-Time Streaming Ingest
 
 ## Introduction
 
-**Asterion Racing** needs early visibility into changing component requirements across its engineering, procurement, and logistics operations.
+**Asterion Racing** uses component demand signals to see changing requirements before the next report. A signal might record an assembly site checking stock for a fuel-pump assembly or an engineering crew looking up a mounting bracket.
 
-Real-time streaming captures demand signals as they occur and makes them available in the **Bronze** layer of the **AI Lakehouse**.
+Apache Kafka carries these synthetic events to **Oracle GoldenGate Stream Analytics**, which processes them through a prepared pipeline and writes them to the **Bronze** layer of the AI Lakehouse.
 
-Apache Kafka carries the generated events to **Oracle GoldenGate Stream Analytics**, which processes the events through a prepared streaming pipeline and writes them to an Oracle AI Database table.
-
-In this scene, you will start a synthetic component demand-signal stream, monitor the generated events, and verify that a specific event reaches Bronze.
-
-The captured signals can later support component demand analysis, procurement planning, inventory decisions, and AI experiences.
-
-*Asterion video placeholder: Real-Time Streaming Ingest.*
+In this scene, you will start and stop the signal generator and verify that one of its events reaches Bronze.
 
 Estimated Time: **10 minutes**
 
@@ -21,189 +14,77 @@ Estimated Time: **10 minutes**
 
 In this scene, you will:
 
-- Review a prepared real-time streaming pipeline.
 - Identify the Kafka source and Bronze target.
-- Start and stop a component demand-signal stream.
-- Monitor generated events and Bronze ingestion.
-- Verify that a specific event reaches the AI Lakehouse.
+- Start and stop the component demand-signal generator.
+- Verify that a generated event reaches Bronze.
 
 ## Task 1: Open the Real-Time Streaming demo
 
-![Asterion screenshot placeholder: Sidebar navigation showing Ingest and Real-Time Streaming](images/task-1-open-real-time-streaming.png)
-
-Open the **Real-Time Streaming** demo:
+![Ingest menu with Real-Time Streaming](images/placeholder-asterion-task-1-1.png)
 
 1. In the left sidebar, expand **Ingest**.
 2. Select **Real-Time Streaming**.
 3. Confirm that the page title is **Real-Time Streaming**.
 
-This scene demonstrates how component demand signals enter the Bronze layer before subsequent processing and enrichment.
-
 ## Task 2: Review GoldenGate Stream Analytics access
 
-![Asterion screenshot placeholder: Real-Time Streaming page showing OSA access and readiness indicators](images/task-2-osa-access-and-status.png)
+![Open OSA and streaming readiness cards](images/placeholder-asterion-task-2-1.png)
 
-Review GoldenGate Stream Analytics access:
+1. Click **Open OSA** to open GoldenGate Stream Analytics in a new browser tab.
+2. Sign in with the credentials displayed under **Login information**.
+3. Locate the prepared `PeakGear_Realtime_Demand_Pipeline` and confirm that it is published and running. Leave the pipeline configuration in place.
 
-1. Locate **Login information**.
-2. Click **Open OSA** to open Oracle GoldenGate Stream Analytics in a new browser tab.
-3. Sign in using the displayed username and password.
-4. Locate the prepared streaming pipeline:
+   ![Prepared demand pipeline published and running in Oracle GoldenGate Stream Analytics](images/placeholder-asterion-task-2-published-osa-pipeline.png)
 
-    ```text
-    PeakGear_Realtime_Demand_Pipeline
-    ```
+4. Return to the Asterion Racing tab. Confirm that **Signal Generator**, **GoldenGate Stream Analytics**, and **AI Lakehouse Bronze Target** show **Ready**.
 
-5. Review the pipeline and confirm that it is published and running.
+## Task 3: Confirm the Kafka-to-Bronze pipeline values
 
-![Asterion screenshot placeholder: Prepared GoldenGate Stream Analytics demand-signal pipeline](images/task-2-review-osa-pipeline.png)
+![OSA Pipeline Inputs with the Kafka source and Bronze target](images/placeholder-asterion-task-3-1.png)
 
-6. Return to the LiveStack page.
-7. Review the following readiness indicators:
-
-    | Indicator | Expected status |
-    | --- | --- |
-    | Signal Generator | Ready |
-    | GoldenGate Stream Analytics | Ready |
-    | AI Lakehouse Bronze Target | Ready |
-    | OSA Pipeline | Ready or Pending |
-
-The signal generator can be ready even when it is stopped. GoldenGate Stream Analytics readiness confirms connectivity but does not independently establish that the prepared pipeline is running.
-
-**Note:** The streaming pipeline is already prepared for this exercise. Do not create or modify the pipeline.
-
-## Task 3: Confirm the Kafka-to-Bronze pipeline configuration
-
-![Asterion screenshot placeholder: OSA Pipeline Inputs showing Kafka topic, ADB connection, and Bronze target](images/task-3-pipeline-inputs.png)
-
-Review **OSA Pipeline Inputs**:
-
-| Configuration | Value |
-| --- | --- |
-| Kafka Bootstrap | `localhost:19092` |
-| Kafka Topic | `peakgear.demand.signals.raw` |
-| ADB Connection | `PeakGear_ADB` |
-| Target Table | `PG.BRONZE_DEMAND_SIGNALS` |
-
-1. Confirm the Kafka bootstrap and topic values.
-2. Confirm the ADB connection.
-3. Confirm the Bronze target table.
-4. Select **OSA pipeline has been created** after confirming the prepared pipeline in GoldenGate Stream Analytics.
-
-The confirmation enables the generator controls when the required services are available.
-
-**Note:** Asterion retains the original Gen2 technical identifiers. The Kafka bootstrap address is used internally by the streaming services.
-
-5. Review and record the current **Events Produced** and **Lakehouse Rows** counts before starting the stream.
-
-Existing Bronze rows may be present if the exercise has already been performed.
+1. Locate **OSA Pipeline Inputs**.
+2. Confirm **Kafka Bootstrap** is `localhost:19092` and **Kafka Topic** is `peakgear.demand.signals.raw`.
+3. Confirm **ADB Connection** is `PeakGear_ADB`.
+4. Confirm **Target Table** is `PG.BRONZE_DEMAND_SIGNALS`.
+5. After checking the prepared pipeline in OSA, select **OSA pipeline has been created** if it is unchecked. This confirms the pipeline for the generator controls.
 
 ## Task 4: Start the live component demand-signal stream
 
-![Asterion screenshot placeholder: Generator Control section showing Prepare Topic and Start Stream](images/task-4-start-stream.png)
+![Running generator controls and a recent LIVE signal ID](images/placeholder-asterion-task-4-component-demand-stream.png)
 
-Start the component demand-signal stream:
-
-1. Locate **Generator Control**.
-2. Click **Prepare Topic** to confirm that the Kafka topic is available.
-3. Click **Start Stream**.
-4. Confirm that the generator status changes to **Running**.
-5. Allow the stream to run until several events have been generated.
-
-![Asterion screenshot placeholder: Running signal generator showing event and Bronze ingestion counters](images/task-4-stream-running.png)
-
-6. Review the streaming metrics:
-
-    | Metric | Description |
-    | --- | --- |
-    | Events Produced | Successful Kafka sends recorded by the current generator process |
-    | Lakehouse Rows | Live signal records currently stored in Bronze |
-    | Last Produced | Observation timestamp of the most recently generated and successfully sent event |
-    | Last Loaded | Most recent database creation timestamp for the live Bronze records |
-
-7. Observe how the counters change as events are produced and loaded.
-8. Scroll to **Recent Demand Signals**.
-
-![Asterion screenshot placeholder: Recent synthetic engineering and procurement demand signals](images/task-4-recent-demand-signals.png)
-
-9. Locate a recently generated event with an identifier beginning with `LIVE-`.
-10. Record its signal ID, message, region, and displayed score.
-
-The generated signals may reference engineering components such as fuel-pump assemblies, mounting brackets, temperature probes, or leak-test fixtures.
-
-11. Click **Stop** to stop generating new events.
-12. Allow time for in-flight events to reach Bronze.
-
-**Note:** Stopping the generator does not stop the GoldenGate Stream Analytics pipeline or remove previously generated events.
+1. Under **Generator Control**, click **Prepare Topic**.
+2. Click **Start Stream** and confirm that the generator shows **Running**.
+3. Let several events run through the pipeline. Watch **Events Produced** and **Lakehouse Rows** for progress. The counters can differ because of prior runs or ingestion lag.
+4. Under **Recent Demand Signals**, note a new `LIVE-` signal ID and its message, region, and displayed score.
+5. Click **Stop** and confirm that the signal generator shows **Stopped**. The OSA pipeline remains running so events already sent can reach Bronze.
 
 ## Task 5: Verify the Bronze demand signals
 
-The **Recent Demand Signals** panel shows events successfully sent by the generator. Verify that the selected event has also reached the Oracle Bronze table.
+1. In Asterion Racing, open **Ingest → Batch & File Loading (Data Studio)**. Click **Open Data Studio** and sign in with the displayed `PG` credentials. In the Database Actions Launchpad, select **Development → SQL → Open**.
+2. Run the query below. Replace `YOUR_LIVE_SIGNAL_ID` with the signal ID you noted in Task 4.
 
-1. Confirm that **AI Lakehouse Bronze Target** shows **Ready**.
-2. Open a SQL worksheet using the `PG` database account.
-3. Run the following query to inspect recently loaded live signals:
+   ```sql
+   <copy>
+   SELECT signal_id, signal_text, region, criticality_score
+   FROM PG.BRONZE_DEMAND_SIGNALS
+   WHERE signal_id = 'YOUR_LIVE_SIGNAL_ID';
+   </copy>
+   ```
 
-    ```sql
-    SELECT signal_id,
-           observed_at,
-           created_at,
-           region,
-           signal_text,
-           criticality_score
-    FROM pg.bronze_demand_signals
-    WHERE signal_id LIKE 'LIVE-%'
-    ORDER BY created_at DESC
-    FETCH FIRST 10 ROWS ONLY;
-    ```
+3. Confirm that the query returns one row and that the message, region, and score match the generated event.
 
-![Asterion screenshot placeholder: SQL worksheet showing recently loaded live component demand signals](images/task-5-monitor-bronze-events.png)
+   ![SQL worksheet with the matching LIVE event in Bronze](images/placeholder-asterion-task-5-verify-bronze-signal.png)
 
-4. Locate the event identifier recorded in Task 4.
-5. Run the following query, replacing the example identifier with your recorded signal ID:
+If the row has yet to arrive, give the pipeline time to process the event and rerun the query.
 
-    ```sql
-    SELECT signal_id,
-           observed_at,
-           created_at,
-           source_system,
-           platform,
-           region,
-           signal_text,
-           criticality_score,
-           product_hints,
-           topic_tags
-    FROM pg.bronze_demand_signals
-    WHERE signal_id = 'YOUR_LIVE_SIGNAL_ID';
-    ```
-
-6. Confirm that the query returns one matching row.
-7. Compare its signal text, region, and score with the generated event.
-
-![Asterion screenshot placeholder: Verified Bronze record matching the selected live demand-signal identifier](images/task-5-verify-live-signal.png)
-
-8. Review the component references in `PRODUCT_HINTS` and the associated `TOPIC_TAGS`.
-
-These fields preserve source information that can be standardized and enriched during subsequent processing.
-
-**Note:** Events Produced and Lakehouse Rows may differ because of earlier runs, generator restarts, or ingestion delays. Matching counters alone do not establish that a particular event reached Bronze. Verifying the same signal ID provides direct evidence of arrival.
-
-Use **Clear Live Rows** only when you need to reset the exercise. Stop the generator first and allow in-flight events to arrive.
-
-This action removes all `LIVE-` records from the Bronze target, including records from earlier runs. It does not clear Kafka or reset the generator's event counter.
+For a clean replay only, use **Clear Live Rows** after stopping the generator and allowing events already sent to reach Bronze. This removes all `LIVE-` rows from the Bronze target, including rows from earlier runs.
 
 ## Conclusion: Business Outcome
 
-Real-time streaming gives Asterion Racing earlier visibility into changing component requirements and operational demand.
-
-Apache Kafka carries the generated events, while Oracle GoldenGate Stream Analytics processes the events through the prepared streaming pipeline into the AI Lakehouse.
-
-Bronze preserves the source-shaped signals. Silver processing can standardize component references, validate records, and enrich the signals. Gold data products can then support demand analysis, procurement planning, inventory management, and AI agents.
-
-For Asterion, streaming reduces the delay between a new operational signal and its availability for business analysis.
+Real-time streaming gives Asterion Racing earlier visibility into changing component demand. Bronze preserves the raw events. In later stages, Silver can standardize and enrich them, and Gold can serve them to procurement, inventory, and planning applications.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

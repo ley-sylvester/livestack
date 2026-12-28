@@ -1,5 +1,5 @@
 [Unit]
-Description=Provision additional PeakGear medallion Data Transforms project
+Description=Provision the workshop medallion project in Data Transforms
 After=network-online.target pg-iceberg-connection.service pg-ai-catalog-bronze.service
 Requires=pg-iceberg-connection.service pg-ai-catalog-bronze.service
 Wants=pg-ai-catalog-bronze.service

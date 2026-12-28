@@ -2,25 +2,32 @@
 
 ## Introduction
 
-This quick tour follows one fuel-pump observation to the engineering report that corroborates it.
+Follow a fuel-pump observation from the Engineering Operations dashboard to the original race engineer’s report.
 
-Estimated Time: **10 minutes**
+Estimated Time: **Approximately 10 minutes** with the required services ready. Timing is subject to live rehearsal.
 
 ### Objectives
 
-- Locate the lap-46 observation and check it against the engineering report.
+- Identify the case, car, and lap behind the fuel-pump observation.
+- Verify the recorded temperature exceedance against the source report.
 
-## Prerequisites
+### Prerequisites
 
-Start in your assigned [LiveLabs reservation](?lab=getstarted).
+Open the application from your assigned [LiveLabs reservation](?lab=getstarted). This path uses the prepared report and Engineering Evidence Search. On a fresh reservation, use the report if curated telemetry is still awaiting processing.
 
 ## Demo Flow
 
-| Time | Exercise | Focus |
+| Time | Scene | Focus |
 | ---: | --- | --- |
-| 5 minutes | [Operations Dashboard](?lab=operations-dashboard) | Locate car `01`, lap `46`. If the transform has already run, compare the pump reading with its limit. On a fresh reservation, use the report in the next step for the measurements. |
-| 5 minutes | [Thermal Event Monitoring](?lab=thermal-event-monitoring) | Locate the same observation in `ENG-RPT-01`. Identify what the report supports and what remains unknown about the cause. |
+| 5 minutes | [Engineering Operations Dashboard](?lab=operations-dashboard) | Select **Engineering Operations**. Under **Power loss on both cars**, identify `ASTERION-R1`, car `01`, lap `46`. If **Lap 46 observation** is populated, compare the temperature with its limit. If the page shows **Awaiting telemetry processing**, continue to the report. |
+| 5 minutes | [Engineering Evidence Search](?lab=thermal-event-monitoring) | Follow Tasks 2 and 3 to retrieve and open `ENG-RPT-01.pdf`. Verify that the reading for car `01` on lap `46` was **138 °C** against a **125 °C** limit. |
 
-## Conclusion
+## Conclusion: Business Outcome
 
-You have identified what the report supports and what remains unknown about the cause.
+The report records reduced power on both cars and a **13 °C** exceedance for car `01` on lap `46`. The mechanical cause remains open. Continue with the [30 Minute Recommended Path](?lab=highlevel) to compare cooling designs and review sourcing requirements.
+
+## Acknowledgements
+
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

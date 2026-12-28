@@ -11,7 +11,7 @@
 SET SERVEROUTPUT ON
 SET DEFINE OFF
 
-PROMPT Enriching PeakGear inventory reservations...
+PROMPT Enriching Asterion component inventory reservations...
 
 DECLARE
     v_updated NUMBER := 0;

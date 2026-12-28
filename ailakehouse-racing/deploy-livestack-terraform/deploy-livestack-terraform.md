@@ -1,60 +1,118 @@
-# Take It Home (OCI): Deploy Asterion Racing on OCI
+# Take It Home (OCI): Deploy Asterion Racing with Terraform
 
-This optional lab is for a standalone tenancy. Hosted F1 attendees use the assigned LiveLabs reservation.
+## Introduction
 
-Use the deployment procedure for your approved package. The [original Gen2 Resource Manager guide](../../ailakehouse/deploy-livestack-terraform/deploy-livestack-terraform.md) covers **Deploy to Oracle Cloud**, the stack variable form, trusted network access, runtime credentials, Apply, first-boot diagnostics and Destroy. Its published package deploys PeakGear. The host-release steps below describe the Asterion packaging path documented for this workshop; confirm the approved release and stack with the deployment owner before use.
+This provisional guide describes deployment into your own OCI tenancy. If you have a managed LiveLabs reservation, follow [Get Started](?lab=getstarted) and use the assigned environment.
 
-Estimated time: **60 to 90 minutes** for provisioning. Foundation application rehearsal is a separate step.
+> **Release status:** Standalone deployment remains pending validation in an independent OCI tenancy. Wait for an approved Asterion Racing Resource Manager package, compatible Oracle Linux image, matching host release, and completed rehearsal before using these steps to deploy. The existing Asterion Terraform source targets LiveLabs reservations. The published PeakGear package deploys PeakGear.
 
-## Task 1 Prepare the release artifacts
+> **Costs and access:** A standalone deployment can incur charges for Compute, Autonomous Database, storage, networking, and AI services. Confirm the budget and database licensing before applying a stack. Restrict access to approved network paths and keep credentials, pre-authenticated request URLs, diagnostic logs, and Terraform state private.
 
-<!-- PENDING REHEARSAL SCREENSHOT
-File: images/task-1-release-artifacts.png
-Capture: OCI Object Storage showing the Asterion host ZIP object and its size, with pre-authenticated URLs and credentials excluded.
--->
+### Objectives
 
-1. Follow the [deployment guide](../_deploy/ll-asterion-racing/README.md) to build the host ZIP and record its checksum.
-2. Stage the release object in an authorized OCI Object Storage bucket and prepare its read-only release URL.
-3. Make the signed URL available to the workshop VM through the OCI instance metadata key release_zip_url. Stage the GGSA and Gravitino archives separately on the build host.
+- Review the approved stack and its deployment inputs.
+- Monitor infrastructure provisioning and host initialization.
+- Verify application access and remove stack-owned resources after use.
 
-## Task 2 Create or open the Resource Manager stack
+## Before you begin
 
-<!-- PENDING REHEARSAL SCREENSHOT
-File: images/task-2-configure-oci-host.png
-Capture: OCI Console showing the assigned Autonomous Database and the workshop compute instance in their compartment, with credentials excluded.
--->
+Confirm that you have:
 
-1. In the OCI Console, open **Resource Manager → Stacks**. Use the Asterion stack source or ZIP supplied by the deployment owner for the approved release. Confirm that source is available before starting the standalone deployment.
-2. Enter the assigned compartment, availability domain, subnet, security groups and Oracle Linux base image. Supply the release URL, Vault runtime secret OCID, ADB version and protected database configuration.
-3. Verify that the base image has the Asterion release service and the build dependencies. Enable an instance principal with access to the scoped Vault secret and ADB wallet generation.
-4. Run **Plan** and review the ADB and compute resources. Apply after the deployment owner approves the plan. Record the private application endpoint from the outputs. Use the authorized route to reach it.
+- An approved compartment and permission to manage Resource Manager stacks and jobs and the OCI resources in the approved plan. Verify regional service limits and any OCI Generative AI access required by the release.
+- An approved Terraform stack ZIP for Resource Manager, a compatible custom image, and the matching `peakgear-host.zip` with its published checksum. The VM installs the host payload during first boot. Image builders use the separate `peakgear-release.zip` image-build release and need the approved GGSA and Gravitino archives and authorized package and registry access.
+- The Compute shape, memory, boot-volume size, Autonomous Database version, storage, and license specified by the approved release. The image-build guide lists at least 4 OCPUs, 44 GB RAM, and 250 GB of boot storage for its build VM. Confirm runtime sizing separately.
+- The approved subnet, access route, and any load balancer, DNS, and certificate inputs required by the package. Confirm reachability from the VM to Object Storage, ADB, and the configured OCI Generative AI endpoint. If using Data Transforms with Iceberg, verify the approved network path from Data Transforms to the catalog.
+- An authorized administrator access route for host diagnostics. If the package uses SSH, provide only the public key and restrict access to the approved source.
 
-## Task 3 Monitor initialization
+## Task 1: Open the Resource Manager deployment
 
-<!-- PENDING REHEARSAL SCREENSHOT
-File: images/task-3-monitor-initialization.png
-Capture: The systemd status for the Asterion release, ADB load and Podman units after successful startup, with any sensitive log data excluded.
--->
+1. Confirm that the stack package, custom image, and published host release are approved for the same version.
+2. If an approved host ZIP and checksum were supplied, verify the checksum from the directory containing the file.
 
-1. Inspect the release service and the user ADB load unit. Verify the host payload was installed before the database initialization started.
-2. Check the app and Private AI health checks. Confirm the GGSA, CDC and Iceberg services selected for this deployment are healthy.
-3. Complete the configured AI, data transforms, and GoldenGate preparation steps from the deployment guide before giving attendees access.
+   ```bash
+   <copy>
+   sha256sum peakgear-host.zip
+   </copy>
+   ```
 
-## Task 4 Verify deployment and Foundation access
+   <!--
+   Planned screenshot after rehearsal: images/task-1-release-artifacts.png
+   Capture the approved Asterion host payload in Object Storage. Exclude pre-authenticated URLs and credentials.
+   -->
 
-1. Wait for the Resource Manager Apply job to report **Succeeded**. Review stack outputs and the bootstrap readiness result. From the authorized network, open the configured application health and application endpoints and check the declared service connections.
-2. Use the [LiveStack Configuration guide](?lab=livestack-configuration) to rehearse F1 in an assigned test schema. Verify the lap-46 view as its owner and reopen the checkpoint containing the owner and view name. Confirm the external catalog reference for the F2 handoff.
+3. In the OCI Console, open **Resource Manager → Stacks**. For an approved stack ZIP, select **Create stack → My configuration → Zip file** and upload the Terraform configuration. Select the approved compartment and continue to **Configure variables**. Leave **Run apply** cleared so you can review a plan first.
 
-**Pending Foundation validation.** Confirm Asterion release packaging, stack inputs and output labels, first-boot service names, service assignments and live handoffs with the approved deployment. Capture application screenshots only after rehearsal.
+## Task 2: Configure the Asterion Racing stack
 
-## Task 5 Diagnose a failed bootstrap
+1. Use the variable names and values supplied with the approved standalone stack. Check the target compartment, region, network, image, Compute capacity, ADB settings, and application access route. The reviewed LiveLabs source uses inherited names such as `ociPublicSubnetOcid` and `instance_image_id`. The standalone form and defaults still require validation.
+2. Supply the approved host release through the protected configuration channel. The first-boot service reads the `release_zip_url` instance metadata key. Keep the release URL and runtime credentials out of screenshots, notes, and shared logs.
+3. Run **Plan**. Review the resources, network access, identity changes, and any runner dependencies required by the package. Continue only when the plan uses the approved access restrictions and expected resources.
 
-1. Use the first-boot status, bootstrap and installer diagnostic commands supplied in the stack outputs where available. Review the release service journal. Check that the host ZIP is reachable from the VM and contains the required init and app files.
-2. Check the ADB load journal for wallet and schema access errors. Confirm the host mount, connect alias, grants and embedding model are configured.
-3. Inspect individual Compose service logs when only one capability is blocked. Use the actual job or event ID to trace an ingestion or publication failure.
+   <!--
+   Planned screenshot after rehearsal: images/task-2-configure-oci-host.png
+   Capture the Resource Manager plan and approved stack inputs. Exclude sensitive values.
+   -->
 
-## Task 6 Clean up the workshop resources
+## Task 3: Monitor the Apply job and host initialization
 
-1. Record which resources belong to the workshop. Preserve any shared databases, networks, buckets or images.
-2. Stop workshop services before removing the VM. If the workshop host came from a Resource Manager stack, review the planned removals, run the authorized **Destroy** job, wait for **Succeeded**, and verify removal of the stack-owned resources.
-3. Remove or revoke the release URL and workshop credentials according to the environment owner’s procedure.
+1. Apply the reviewed plan from the stack page. Open the job logs and watch for **Succeeded**. Verify host initialization separately.
+2. On the VM, `peakgear-release.service` retrieves and validates the host payload. It installs the application and initialization files, then starts `adb-wallet.service`, `adb-load.service`, and `user-podman.service` in that order. Catalog, Iceberg, and Data Transforms setup can continue after the main services start.
+3. From the authorized host session as `opc`, check the release unit and user units.
+
+   ```bash
+   <copy>
+   sudo systemctl show peakgear-release.service -p ActiveState -p SubState -p Result
+   systemctl --user show adb-wallet.service adb-load.service user-podman.service -p Id -p ActiveState -p SubState -p Result
+   podman ps
+   </copy>
+   ```
+
+   <!--
+   Planned screenshot after rehearsal: images/task-3-monitor-initialization.png
+   Capture first-boot release and application service status. Exclude sensitive output.
+   -->
+
+## Task 4: Verify Asterion Racing
+
+1. Open the application endpoint supplied with the approved deployment from the authorized network. The reviewed LiveLabs source uses the `app_loc` HTTPS output. Confirm the output name and endpoint for the standalone package.
+2. Check the application health endpoint. From the VM, you can query the local application listener.
+
+   ```bash
+   <copy>
+   curl --fail --show-error --silent http://127.0.0.1:8505/api/health
+   </copy>
+   ```
+
+3. Open the application and follow [LiveStack Configuration](?lab=livestack-configuration) to verify the database connection and seeded data. Check each capability required by your deployment separately. Confirm that OSA can find its ADB connection, the prepared CDC configuration is present, and the applicable catalog and Data Transforms setup has completed. If the release uses the prepared Iceberg connection, verify `pg-iceberg`. Run an approved AI exercise to verify inference.
+
+If you are preparing a separate environment for the [Foundation Event Path](?lab=foundation-path), rehearse the lap-46 view with the intended learner account and verify the schema, view name, and external catalog reference for the handoff.
+
+## Task 5: Diagnose a failed bootstrap
+
+1. Review the failed Resource Manager phase and inspect the relevant journal privately from the authorized host session.
+
+   ```bash
+   <copy>
+   sudo journalctl -u peakgear-release.service -n 60 --no-pager
+   journalctl --user -u adb-wallet.service -u adb-load.service -u user-podman.service -n 80 --no-pager
+   </copy>
+   ```
+
+2. If first boot stopped before installing the payload, check the approved release’s availability from the VM and its compatibility with the image. If database setup failed, check the wallet retrieval, connection, and schema initialization results. For an individual capability failure, review its service or job status.
+3. Remove credentials, pre-authenticated URLs, and tokens from any excerpts before sharing diagnostics.
+
+## Task 6: Destroy the stack
+
+1. Review the resources owned by the stack, including any created identity credentials and storage buckets. Back up data you need and confirm that shared resources are outside the removal scope. Bucket cleanup can permanently remove stored data.
+2. Run the authorized **Destroy** job for the standalone Resource Manager stack. Wait for **Succeeded**, then verify removal of the stack-owned resources. Keep the stack and its state available until cleanup is confirmed.
+3. Review any resources created outside the stack. Revoke deployment-specific release access and credentials according to the owner’s procedure.
+
+## Conclusion: Business Outcome
+
+This guide defines the checks for provisioning, verifying, and cleaning up Asterion Racing in a separate OCI tenancy. Standalone use depends on an approved release and a rehearsal that confirms application access, required services, and cleanup.
+
+## Acknowledgements
+
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

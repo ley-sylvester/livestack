@@ -1,32 +1,65 @@
 # Racing Operations Agents
 
-## Sourcing recommendation · 10 minutes
+Use the prepared Oracle Select AI Agent to check what Design B requires for sourcing.
 
-1. State the design you recommend from the [simulation comparison](../ask-your-data/ask-your-data.md). Cite the simulation IDs, thermal eligibility and difference in added mass. Make your recommendation before opening the agent.
-2. Open **Serve AI → Racing Operations Agents**. The page heading is **Engineering Sourcing Assistant**. Under **Sourcing and inspection brief**, choose **Use task** on **Procurement handoff**. Check that its design agrees with your evidence, edit the task if needed, then choose **Send**. The prepared Oracle Select AI Agent looks up the specified part, required inspections and plan for that design.
-3. Follow **View recorded agent action** with the action number on the response, when available. In **Recent Agent Actions**, expand **Recorded tool execution**. Check the actual input to `ENGINEERING_REQUIREMENTS_TOOL` and compare its observations with the brief. Record the part, both required checks and the plan they cite. A missing tool record is a gap in your evidence.
-4. In **Engineering Evidence Search**, search for the sourcing approval and open the source PDF. Search again for the plan covering physical kit checks. Compare `SPEC-B` (approval `EC-204`) with `TP-B-01`. Explain what sourcing approval permits and what still requires a human engineering release. A required inspection is not evidence that a kit passed it.
+## Task 1: Open Racing Operations Agents
 
-**Optional exploration after F1.** Under **Serve Data → Engineering Requirements Network**, select your design and explore the links to its bracket, checks and plan. Follow **Mounting inspection** to **Inspection qualification**. This illustrates the lookup relationships without adding a sixth scene.
+1. Open **Serve AI → Racing Operations Agents**. Confirm that the heading is **Engineering Sourcing Assistant** and **Service** shows **Oracle Select AI Agent**.
+2. Use the **Provider** and **Model** displayed in your reservation. The prepared `PG_RETAIL_AGENT_PROFILE` uses OCI GenAI and `xai.grok-4.3`.
+3. The `ENGINEERING_SOURCING_TEAM` runs `ENGINEERING_SOURCING_AGENT` and `ENGINEERING_REQUIREMENTS_TASK` sequentially through `DBMS_CLOUD_AI_AGENT.RUN_TEAM`. If the team is unavailable, continue to Task 5 and record that the agent lookup could not be verified.
 
-## Save view · 5 minutes
+## Task 2: Review the sourcing question options
 
-1. Open **Catalog → Data Catalog → Open Data Studio**. Confirm the view you created in your assigned schema still exists. For the worksheet, open **Process → Transform Iceberg Data → Open SQL worksheet to inspect AIEL_PUMP_SOURCE**. Sign in as the view owner and run each statement separately:
+1. Use the [simulation comparison](../ask-your-data/ask-your-data.md) or the following evidence to recommend Design B. `SIM-A` exceeds the limit at 112%. `SIM-B` reaches 96% and adds 0.4 kg. `SIM-C` reaches 94% and adds 1.1 kg. B meets the limit and adds 0.7 kg less than C.
+2. Expand **Suggested questions** and select **Sourcing brief**.
 
-   ```sql
-   SELECT user AS view_owner, view_name FROM user_views
-   WHERE view_name = 'AIEL_PUMP_LAPS';
+## Task 3: Ask for the required component and checks
 
-   SELECT case_id, car_id, lap_no, pump_temp_c, limit_c, delta_c
-   FROM aiel_pump_laps
-   WHERE case_id = 'ASTERION-R1' AND car_id = '01' AND lap_no = 46;
+1. In **Request engineering requirements**, enter the following and click **Send**.
+
+   ```text
+   For Design B, identify the required part, each inspection required for a completed kit, and the test plan for each inspection.
    ```
 
-2. Expect your owner and view name, then one lap row with 138°C, a 125°C limit and a +13°C difference. Open your assigned private learner checkpoint. Save the returned `VIEW_OWNER` as `foundation.schema` and `VIEW_NAME` as `foundation.view`. If the room supplies the kit’s checkpoint writer, run the following from its directory in the assigned learner workspace. Replace the three angle-bracketed values with the checkpoint file path, learner ID and owner for your reservation.
+2. Review the generated **Engineering Sourcing Team** response. If **Requirements returned by the tool** appears, look for `BRACKET-B`, **Mounting inspection**, and **Leak test**, with `TP-B-01` cited for both checks.
 
-   ```sh
-   python3 handoff.py "<checkpoint-file>" "<learner-id>" F1 "schema=<view-owner>" view=AIEL_PUMP_LAPS
+## Task 4: Review the recorded agent action
+
+1. When available, click **View recorded agent action #** on your response to open the saved audit record. Under **Recent Agent Actions**, open **Recorded tool execution**.
+2. Find `ENGINEERING_REQUIREMENTS_TOOL`. Check that **Recorded input** identifies `B` for `p_design` and that **Recorded output** contains the part, both checks, and the plan. Expand **Read decoded result** if available.
+3. The displayed history uses previews that may be incomplete or truncated. If the input or output is missing or unreadable, record what you could verify. The generated response and team status alone cannot verify tool execution.
+
+The tool calls `PG.GET_ENGINEERING_REQUIREMENTS` to read `PG.AIEL_REQUIREMENTS`. The application writes the interaction and available tool history to a separate audit record in `PG.AGENT_ACTIONS`. The lookup leaves procurement and inspection records untouched.
+
+## Task 5: Verify the sourcing approval and test plan
+
+1. Open **Serve Data → Engineering Evidence Search**, enter the following in **Search the engineering evidence**, and click **Search**.
+
+   ```text
+   What does SPEC-B say about EC-204 approval for sourcing Design B and its revised mounting bracket?
    ```
 
-   Reopen the same checkpoint and compare both fields with the worksheet. Keep credentials out of the checkpoint.
-3. Keep the same reservation. Give the F2 lead the saved schema and view and confirm the room’s external catalog reference. This completes F1. The published view and its schema reference are the starting point for the separate F2 lab.
+2. Confirm that the result identifies `SPEC-B.pdf`. Click **View Source Document ↗** and check what `EC-204` authorizes.
+3. If you already opened `TP-B-01` in Engineering Requirements Network, use that PDF. Otherwise, search with the prompt below. Confirm that the result identifies `TP-B-01.pdf` and click **View Source Document ↗**.
+
+   ```text
+   What mounting inspection and leak test are required for a completed Design B kit?
+   ```
+
+4. Confirm that both checks are required for each completed kit. Compare them with the recorded tool output if you verified the call in Task 4.
+
+The simulations support recommending Design B. `EC-204` authorizes sourcing. Procurement execution and physical inspection are separate activities. Human engineering release requires accepted inspection results for the completed kit.
+
+## Foundation F1 handoff (Optional)
+
+If you are following the **Foundation Event Path** in LiveLabs, use its checkpoint instructions and the [Data Catalog and Table AI Assist verification steps](../data-catalog/data-catalog.md). Confirm the actual owner and name of `AIEL_PUMP_LAPS` and verify the row for car `01`, lap `46`: 138 °C against a 125 °C limit, with `DELTA_C = 13`.
+
+Save the verified owner and view name as `foundation.schema` and `foundation.view` in the assigned private checkpoint, then reopen it to verify both fields. Keep credentials out of the checkpoint. Keep the same reservation and retain the assigned external catalog reference for F2.
+
+This exercise uses the prepared F1 Select AI Agent. F2 builds and deploys a separate AIDP agent. F3 extends that F2 flow to detect missing or failed inspection results.
+
+## Acknowledgements
+
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

@@ -1,141 +1,81 @@
-
 # Engineering Operations Dashboard
 
 ## Introduction
 
-Both **Asterion Racing** cars experienced a reduction in power during the race. Engineers need to investigate fuel delivery under race load and understand the available evidence before recommending corrective action.
+Both **Asterion Racing** cars experienced reduced power during the race. **Engineering Operations** gives the team a starting point for investigating fuel delivery under race load. The recorded telemetry describes car `01` on lap `46`.
 
-The **Engineering Operations** dashboard presents a recorded fuel-pump observation from the curated engineering data in the **AI Lakehouse**.
+The dashboard retrieves the curated observation with a relational SQL query against Oracle AI Database. The application calculates the displayed temperature difference from the pump reading and its operating limit. You will query the same row in SQL and identify where to continue the investigation.
 
-The Oracle AI Database provides the underlying telemetry measurements, allowing engineers to compare the dashboard with the original database records.
-
-In this scene, you will investigate the recorded observation for car `01` on lap `46` and compare the fuel-pump temperature with its operating limit.
-
-*Asterion video placeholder: Engineering Operations Dashboard.*
-
-Estimated Time: **5 minutes**
+Estimated Time: **5 minutes** after the telemetry is available.
 
 ### Objectives
 
 In this scene, you will:
 
-- Review the Asterion engineering incident.
-- Identify the recorded car and lap.
-- Inspect the fuel-pump measurements.
-- Calculate the temperature deviation.
-- Verify the dashboard measurements against the curated Oracle table.
+- Identify the engineering case, car, and lap.
+- Review the fuel-pump readings and compare them with the curated Oracle row.
+- Locate the workspaces for the next steps in the investigation.
 
 ## Task 1: Open Engineering Operations
 
-![Asterion screenshot placeholder: Engineering Operations landing page showing the race incident](images/task-1-open-engineering-operations.png)
+![Engineering Operations landing page with the incident heading](images/placeholder-asterion-task-1-1.png)
 
-Open **Engineering Operations**:
-
-1. Select **Engineering Operations** in the left sidebar.
-2. Locate the incident heading **Power loss on both cars**.
-3. Review the engineering investigation identifier:
-
-    ```text
-    ASTERION-R1 · Car 01 · Lap 46
-    ```
-
-Both cars experienced reduced power. The telemetry observation supplied for this investigation describes car `01` on lap `46`.
-
-The engineering team will use this observation as a starting point for the investigation.
+1. Select **Engineering Operations** in the Asterion Racing sidebar.
+2. Locate **Power loss on both cars**.
+3. Note the observation identifier shown above the heading: `ASTERION-R1 · Car 01 · Lap 46`.
 
 ## Task 2: Review the lap-46 observation
 
-![Asterion screenshot placeholder: Lap 46 observation showing the four fuel-pump measurements](images/task-2-lap-46-observation.png)
+![Lap 46 observation with the four pump readings](images/placeholder-asterion-task-4-1.png)
 
-Locate **Lap 46 observation** and review the following measurements:
+1. Locate **Lap 46 observation**. Confirm that it shows **138 °C** pump temperature, a **125 °C** operating limit, **3.2 bar** fuel pressure, and **74 L/h** fuel flow.
+2. Confirm that the pump temperature displays **13 °C above limit**. The reading records a temperature excursion for car `01` on lap `46`. The mechanical cause of the power loss remains open.
 
-| Measurement | Recorded value |
-| --- | --- |
-| Pump temperature | 138 °C |
-| Operating limit | 125 °C |
-| Fuel pressure | 3.2 bar |
-| Fuel flow | 74 L/h |
+If the dashboard shows **Awaiting telemetry processing**:
 
-If the observation is not available:
+1. In the Asterion Racing sidebar, expand **Process** and select **Transform Iceberg Data**. Complete [Transform Iceberg Data](?lab=process-bronze-to-silver) in the same reservation.
+2. Return to **Engineering Operations** and click **Refresh**.
+3. Confirm that **Lap 46 observation** now displays the readings above.
 
-1. Click **Open Transform Iceberg Data**.
-2. Complete [Transform Iceberg Data](?lab=process-bronze-to-silver).
-3. Return to **Engineering Operations**.
-4. Click **Refresh**.
+   ![Lap-46 observation after refreshing curated telemetry](images/placeholder-asterion-task-5-1.png)
 
-![Asterion screenshot placeholder: Engineering Operations showing the refreshed telemetry observation](images/task-2-refresh-lap-observation.png)
-
-Compare the recorded pump temperature with its operating limit:
-
-```text
-138 °C - 125 °C = 13 °C
-```
-
-Confirm that the dashboard reports **13 °C above limit**.
-
-**Note:** The temperature excursion is a recorded observation. It does not establish the mechanical cause of the power reduction.
+If you are following the [Foundation Event Path](?lab=foundation-path) and the telemetry is still awaiting processing, record the case, car, and lap from Task 1. After completing your scheduled transformation, return to Tasks 2 and 3 to refresh the dashboard and verify the curated Oracle row.
 
 ## Task 3: Verify the dashboard measurements
 
-Verify that the dashboard reflects the curated engineering data.
+1. In the sidebar, select **Process → Transform Iceberg Data**.
+2. Click **Open SQL worksheet to inspect AIEL_PUMP_SOURCE**. If prompted, sign in with the displayed `PG` database credentials.
+3. Run the query for the same case, car, and lap. The SQL expression calculates the same difference the application displays.
 
-1. In the left sidebar, expand **Process**.
-2. Select **Transform Iceberg Data**.
-3. Click **Open SQL worksheet to inspect AIEL_PUMP_SOURCE**.
-4. If prompted, sign in using the displayed `PG` database credentials.
-5. Run the following query:
+   ```sql
+   <copy>
+   SELECT CASE_ID, CAR_ID, LAP_NO,
+          PUMP_TEMP_C, LIMIT_C, PUMP_TEMP_C - LIMIT_C AS DELTA_C,
+          PRESSURE_BAR, FLOW_LPH
+   FROM PG.AIEL_PUMP_SOURCE
+   WHERE CASE_ID = 'ASTERION-R1'
+     AND CAR_ID = '01'
+     AND LAP_NO = 46;
+   </copy>
+   ```
 
-    ```sql
-    SELECT case_id,
-           car_id,
-           lap_no,
-           pump_temp_c,
-           limit_c,
-           pump_temp_c - limit_c AS delta_c,
-           pressure_bar,
-           flow_lph
-    FROM pg.aiel_pump_source
-    WHERE case_id = 'ASTERION-R1'
-      AND car_id = '01'
-      AND lap_no = 46;
-    ```
+4. Confirm that the returned row matches the four dashboard readings and that `DELTA_C` is `13`. The car identifier retains its leading zero.
 
-![Asterion screenshot placeholder: SQL worksheet showing the canonical lap-46 measurements and temperature deviation](images/task-3-verify-dashboard-measurements.png)
+   ![SQL worksheet showing the matching lap-46 row](images/placeholder-asterion-task-3-lap-46-sql-result.png)
 
-6. Confirm that the query returns the same observation and measurements displayed on the dashboard.
-7. Return to **Engineering Operations**.
+## Task 4: Locate the engineering investigation workspaces
 
-The dashboard and SQL query provide two ways to inspect the same curated engineering data.
+![Engineering workspace cards below the lap observation](images/placeholder-asterion-task-2-1.png)
 
-## Task 4: Explore the engineering investigation workspaces
-
-![Asterion screenshot placeholder: Engineering Operations navigation cards for the investigation workspaces](images/task-4-engineering-investigation-workspaces.png)
-
-Review the available engineering workspaces:
-
-| Workspace | Purpose |
-| --- | --- |
-| Engineering evidence | Search engineering reports and supporting evidence |
-| Simulation analysis | Compare prepared simulation measurements |
-| Component discovery | Find components by engineering function |
-| Engineering sourcing | Inspect component sourcing and engineering requirements |
-
-These workspaces support different stages of the engineering investigation.
-
-The next stage is to examine the available engineering evidence before drawing conclusions about the observed fuel-pump performance.
+1. Return to **Engineering Operations** and locate **Engineering evidence**, **Simulation analysis**, **Component discovery**, and **Engineering sourcing** below the observation.
+2. When ready to continue, select **Engineering evidence**. It opens **Engineering Evidence Search**, where the [Thermal Event Monitoring lab](?lab=thermal-event-monitoring) guides you through checking the race engineer’s report.
 
 ## Conclusion: Business Outcome
 
-The Engineering Operations dashboard gives Asterion Racing a consistent starting point for investigating the race incident.
-
-The AI Lakehouse makes curated telemetry available through the Oracle AI Database, allowing engineers to inspect the same observation through a dashboard or SQL.
-
-The recorded temperature excursion establishes what happened on the measured lap. Further engineering evidence is needed to determine its cause and evaluate potential corrective actions.
-
-For Asterion, this provides a traceable foundation for evidence-based engineering decisions.
+Asterion Racing can trace the dashboard readings to the curated Oracle telemetry. The lap-46 row establishes a **13 °C** exceedance for car `01` and gives engineers a specific observation to check against the race report.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

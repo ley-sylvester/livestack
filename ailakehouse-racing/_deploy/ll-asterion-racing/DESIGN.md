@@ -4,12 +4,12 @@
 
 - Status: Active
 - Last refreshed: 2026-08-10
-- Primary product surfaces: PeakGear AI Lakehouse frontend guide pages
+- Primary product surfaces: Asterion Racing AI Lakehouse frontend guide pages
 - Evidence reviewed: `ingestion/frontend/src/pages/SilverProcessGuide.jsx`, `ingestion/frontend/src/pages/IcebergCatalogServerGuide.jsx`, and `ingestion/frontend/src/styles/index.css`
 
 ## Brand
 
-- Personality: Practical Oracle/PeakGear workshop guidance
+- Personality: Practical Oracle workshop guidance for Asterion Racing
 - Trust signals: Clear environment values, explicit actions, and copy controls
 - Avoid: Hiding setup values behind secondary navigation
 

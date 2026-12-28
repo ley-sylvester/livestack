@@ -140,7 +140,6 @@ export default function DataSources({ dataStudioUrl, hasLakehouseConnection, pgP
   const [catalogResult, setCatalogResult] = useState(null);
   const [catalogError, setCatalogError] = useState('');
   const [showImportance, setShowImportance] = useState(false);
-  const seededPgPassword = pgPassword || 'From DBPASSWORD';
   const canCopySeededPgPassword = Boolean(pgPassword);
 
   const loadSources = async () => {
@@ -227,7 +226,7 @@ export default function DataSources({ dataStudioUrl, hasLakehouseConnection, pgP
             <div>
               <span>Password</span>
               <div className="credential-copy-row">
-                <strong>{seededPgPassword}</strong>
+                <strong>{canCopySeededPgPassword ? '••••••••' : 'From DBPASSWORD'}</strong>
                 <CopySecretButton
                   value={pgPassword}
                   label="PG password"

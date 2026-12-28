@@ -1,17 +1,10 @@
-
 # Engineering Component Catalog
 
 ## Introduction
 
-**Asterion Racing** engineers and procurement teams need a consistent way to identify components, review their engineering descriptions, and determine inventory availability.
+**Asterion Racing** uses a shared component catalog to match engineering designations to procurement SKUs and check stock by facility. In this scene, you will find the revised mounting bracket specified for cooling Design B and check its availability.
 
-The **Engineering Component Catalog** provides a curated component data product prepared through the **AI Lakehouse**.
-
-The **Oracle AI Database** brings component identifiers, categories, descriptions, inventory, and engineering signals together in one operational view.
-
-In this scene, you will search the component catalog, verify a mounting bracket by its engineering designation and catalog SKU, and review its availability across engineering facilities.
-
-*Asterion video placeholder: Engineering Component Catalog.*
+**Oracle AI Database** serves the curated component and inventory records. Relational SQL filters the catalog, joins component and brand records, and aggregates inventory quantities and linked signal counts.
 
 Estimated Time: **5 minutes**
 
@@ -19,127 +12,58 @@ Estimated Time: **5 minutes**
 
 In this scene, you will:
 
-- Review the curated engineering component catalog.
-- Search and filter components by name, SKU, and category.
-- Verify a component's engineering designation and catalog SKU.
-- Review component inventory and available quantities by location.
-- See how curated component data supports engineering and procurement.
+- Browse the curated component catalog.
+- Filter by category and find the Design B bracket by SKU.
+- Review the component description and inventory by location.
 
 ## Task 1: Open the Engineering Component Catalog
 
-![Asterion screenshot placeholder: Sidebar navigation showing Serve Data and Engineering Component Catalog](images/task-1-open-engineering-component-catalog.png)
+![Serve Data menu with Engineering Component Catalog](images/placeholder-asterion-task-1-engineering-component-catalog.png)
 
-Open **Engineering Component Catalog**:
-
-1. In the left sidebar, expand **Serve Data**.
+1. In the Asterion Racing sidebar, expand **Serve Data**.
 2. Select **Engineering Component Catalog**.
 3. Confirm that the page title is **Engineering Component Catalog**.
 
-The catalog belongs to Serve Data because it presents curated component data prepared for operational use.
+## Task 2: Review the curated catalog
 
-## Task 2: Review the curated component catalog
+![Catalog summary cards, categories, and component table](images/placeholder-asterion-task-2-1.png)
 
-![Asterion screenshot placeholder: Engineering Component Catalog showing summary cards, categories, and component table](images/task-2-review-component-catalog.png)
+1. Review **Catalog components**, **Categories**, and **Source**. The source card displays **Oracle Database**.
+2. Under **Categories**, locate **All Components** and **Pump Mounting**.
+3. In the component table, review the name, SKU, category, brand, and on-hand units. The **Signals · latest 7 data days** column counts linked signals relative to the latest signal date in the dataset.
 
-Review the component catalog:
+## Task 3: Search and filter the catalog
 
-1. Review the summary cards:
+![Catalog search result for the Design B mounting bracket](images/placeholder-asterion-task-3-1.png)
 
-    - **Catalog components**
-    - **Categories**
-    - **Source**
+1. Under **Categories**, select **Pump Mounting**.
+2. In **Search component name, SKU, category, or brand**, enter:
 
-2. Review the available component categories.
-3. Review the component table and its columns:
+   ```text
+   <copy>
+   SKU-100001
+   </copy>
+   ```
 
-    - Component
-    - SKU
-    - Category
-    - Brand
-    - On-hand units
-    - Signals · latest 7 data days
+3. Click **Search**. Confirm that the result pairs **Velocityworks BRACKET-B** with `SKU-100001` in **Pump Mounting**.
 
-4. Select **Pump Mounting** from the category list.
-5. Review the filtered component records.
+## Task 4: Open the component detail
 
-![Asterion screenshot placeholder: Component catalog filtered by Pump Mounting](images/task-2-pump-mounting-category.png)
+![BRACKET-B detail with its description and inventory by location](images/placeholder-asterion-task-4-1.png)
 
-The catalog gives engineering and procurement teams a shared reference for component identifiers and operational inventory information.
+1. Click **Velocityworks BRACKET-B** in the result table.
+2. In **Engineering Component Detail**, review the description and the catalog image if one is available. The description identifies the revised mounting bracket required by Design B.
+3. Under **Inventory by Location**, find **Engineering and Assembly**. Compare on-hand, reserved, and available units. The application subtracts reserved units from on-hand units. The bundled example shows **11 on hand**, **1 reserved**, and **10 available**. Use the values shown in your reservation.
+4. Review **Linked engineering signals · all dates (top five)** for any signals associated with the bracket.
 
-## Task 3: Search and verify a component
-
-Search for mounting hardware:
-
-1. In the search field, enter:
-
-    ```text
-    bracket
-    ```
-
-2. Click **Search**.
-3. Locate **Velocityworks BRACKET-B**.
-
-![Asterion screenshot placeholder: Component catalog search results showing Velocityworks BRACKET-B](images/task-3-search-bracket.png)
-
-4. Review its engineering designation, SKU, category, and on-hand units.
-5. Confirm that the catalog SKU is:
-
-    ```text
-    SKU-100001
-    ```
-
-6. Replace the search term with `SKU-100001`.
-7. Click **Search** and confirm that the same component is returned.
-
-![Asterion screenshot placeholder: SKU search returning the BRACKET-B component record](images/task-3-verify-component-sku.png)
-
-The engineering designation identifies the part, while the catalog SKU identifies its corresponding procurement record.
-
-**Note:** Catalog search uses case-insensitive text matching against component names, SKUs, categories, and brands. Semantic search by engineering intent is covered in Engineering Component Discovery.
-
-## Task 4: Review component details and inventory
-
-1. Select **Velocityworks BRACKET-B** from the component table.
-2. Review the **Engineering Component Detail** panel.
-3. Review the component image, SKU, category, and engineering description.
-
-![Asterion screenshot placeholder: Engineering Component Detail showing BRACKET-B and its engineering description](images/task-4-bracket-component-detail.png)
-
-4. Locate **Inventory by Location**.
-5. Find the **Engineering and Assembly** facility.
-6. Review its on-hand, reserved, and available quantities.
-
-![Asterion screenshot placeholder: BRACKET-B inventory by location showing on-hand, reserved, and available quantities](images/task-4-component-inventory-by-location.png)
-
-7. Confirm that the available quantity represents:
-
-    ```text
-    Available units = On-hand units - Reserved units
-    ```
-
-8. Review the inventory quantities at another facility, if available.
-9. Review **Linked engineering signals · all dates (top five)**.
-
-![Asterion screenshot placeholder: Linked engineering signals associated with the selected component](images/task-4-linked-engineering-signals.png)
-
-The component detail brings engineering descriptions, inventory balances, and related operational signals together.
-
-**Note:** Inventory quantities and signal counts may change after data refreshes. The catalog table reports recent signals, while the detail panel displays selected linked signals across all dates.
-
-Inventory availability does not establish that a component has passed inspection or received engineering release.
+For search by engineering intent, continue to [Engineering Component Discovery](?lab=engineering-discovery). To trace the bracket and its required checks back to Design B, use [Engineering Requirements Network](?lab=engineering-requirements-network).
 
 ## Conclusion: Business Outcome
 
-The Engineering Component Catalog gives Asterion Racing a shared reference for engineering components and procurement identifiers.
-
-Bronze captures source component and inventory records. Silver standardizes component identifiers and relationships. Gold provides curated component data for operational use.
-
-The catalog allows engineering and procurement teams to verify component identities, review engineering descriptions, and compare available inventory across facilities.
-
-For Asterion, this helps teams identify the correct procurement item and assess its availability using consistent data.
+Asterion Racing can match the bracket specified by engineering to the item used in procurement and check available stock at a facility. The shared catalog gives both teams the same component identifier and inventory context.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

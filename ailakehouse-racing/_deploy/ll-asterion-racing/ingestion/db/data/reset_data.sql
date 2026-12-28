@@ -13,7 +13,7 @@ WHENEVER OSERROR EXIT FAILURE
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 PROMPT =====================================================
-PROMPT  Resetting PeakGear Sporting Goods Demo Data
+PROMPT  Resetting Asterion Racing Workshop Data
 PROMPT =====================================================
 
 -- Disable FK constraints to allow truncation in any order

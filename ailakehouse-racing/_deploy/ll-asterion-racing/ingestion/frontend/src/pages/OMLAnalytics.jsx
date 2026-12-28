@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './OMLAnalytics.css';
 import {
   LineChart, BarChart, Bar, PieChart, Pie, Cell,
   Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -85,6 +86,19 @@ function StatCard({ iconClass, label, value, sub, color = '#C74634', badge }) {
   );
 }
 
+const COMPONENT_AXIS_WIDTH = 144;
+
+function ComponentNameTick({ x, y, payload }) {
+  return (
+    <g className="oml-component-tick">
+      <title>{payload.value}</title>
+      <foreignObject x={x - COMPONENT_AXIS_WIDTH + 8} y={y - 15} width={COMPONENT_AXIS_WIDTH - 8} height={30}>
+        <div title={payload.value}><span>{payload.value}</span></div>
+      </foreignObject>
+    </g>
+  );
+}
+
 function MomentumBadge({ flag }) {
   const label = flag === 'mega_viral' ? 'MEGA' : flag?.replace('_', ' ') || '—';
   return (
@@ -113,41 +127,43 @@ function DemandOraclePanel() {
           DEMAND_SURGE_MODEL — Random Forest Classification
         </p>
         <p className="text-sm text-[var(--color-text)] leading-relaxed">
-          A <span className="tone-sienna font-mono">Random Forest</span> model (50 trees) trained via{' '}
-          <code className="text-xs tone-sienna">DBMS_DATA_MINING.CREATE_MODEL</code> on 12 signal intensity
-          and order features. Oracle scores every component <em>inline</em> at query time using{' '}
-          <code className="text-xs tone-sienna">PREDICTION()</code> and{' '}
-          <code className="text-xs tone-sienna">PREDICTION_PROBABILITY()</code> — no external ML pipeline,
-          no model export. The trained model lives in the database as a persistent mining model object.
+          Oracle stores <code>DEMAND_SURGE_MODEL</code> as a mining model. The Random Forest is configured for 50 trees.
+          Its 12 inputs cover component category and price, signal activity, and order history.
+          During training, a component receives the SURGE label if average virality reaches 45, it has a viral or mega-viral mention,
+          views reach 50,000, mentions reach three, or requested units reach 25. Other rows receive NORMAL.
+          The probability estimates this rule-defined label. It does not confirm future demand.
+        </p>
+        <p>
+          At query time Oracle scores active components with mentions in the selected window.
+          PREDICTION returns the class. PREDICTION_PROBABILITY returns the probability of SURGE.
+          With probability p on a 0–1 scale, estimated units equal recent units × (1 + 2.5 × p) + 0.5 × recent mentions,
+          rounded to a whole unit with a floor of zero.
         </p>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <FeatureBadge label="DBMS_DATA_MINING" color="yellow" />
-        <FeatureBadge label="ALGO_RANDOM_FOREST (50 trees)" color="yellow" />
+        <FeatureBadge label="ALGO_RANDOM_FOREST" color="yellow" />
         <FeatureBadge label="PREDICTION()" color="orange" />
         <FeatureBadge label="PREDICTION_PROBABILITY()" color="orange" />
         <FeatureBadge label="12 Training Features" color="green" />
         <FeatureBadge label="In-DB Model Persistence" color="purple" />
       </div>
-      <SqlBlock code={`-- Score the seeded Random Forest model in real-time SQL
-SELECT v.product_id,
-       p.product_name,
-       v.category,
+      <SqlBlock code={`-- Illustrative scoring on the training view
+SELECT product_id,
        PREDICTION(DEMAND_SURGE_MODEL USING *) AS predicted_surge,
        ROUND(PREDICTION_PROBABILITY(
          DEMAND_SURGE_MODEL, 'SURGE' USING *
        ) * 100, 1) AS surge_probability
-FROM oml_demand_training_v v
-JOIN products p ON p.product_id = v.product_id
+FROM oml_demand_training_v
 ORDER BY surge_probability DESC
 FETCH FIRST 25 ROWS ONLY;`} />
       <div className="oml-model-flow">
-        <div className="text-[9px] text-center text-[var(--color-text)] font-bold mb-1">DBMS_DATA_MINING Pipeline</div>
-        <DiagramBox label="OML_DEMAND_TRAINING_V (engineering components)" sub="12 features: signal intensity + orders + availability" color="#AA643B" />
+        <div className="text-[9px] text-center text-[var(--color-text)] font-bold mb-1">Persisted-model scoring path</div>
+        <DiagramBox label="OML_DEMAND_TRAINING_V (engineering components)" sub="12 inputs across component category, price, signal activity and order history" color="#AA643B" />
         <div className="text-center text-[10px] text-[var(--color-text)]">↓ CREATE_MODEL</div>
-        <DiagramBox label="DEMAND_SURGE_MODEL (Random Forest)" sub="ALGO_RANDOM_FOREST · 50 trees · PREP_AUTO" color="#C74634" />
+        <DiagramBox label="DEMAND_SURGE_MODEL (Random Forest)" sub="Configured for 50 trees · automatic preparation" color="#C74634" />
         <div className="text-center text-[10px] text-[var(--color-text)]">↓ PREDICTION()</div>
-        <DiagramBox label="Real-Time Scoring in SQL" sub="PREDICTION_PROBABILITY('SURGE' USING *)" color="#437C94" />
+        <DiagramBox label="Real-Time Scoring in SQL" sub="Class and SURGE probability for eligible components" color="#437C94" />
         <div className="text-center text-[10px] text-[var(--color-text)]">↓ result</div>
         <DiagramBox label="SURGE / NORMAL + probability %" sub="scored inline · no ETL · model persists in DB" color="#4C825C" />
       </div>
@@ -156,18 +172,23 @@ FETCH FIRST 25 ROWS ONLY;`} />
 }
 
 function RFMOraclePanel() {
-  return <p>Oracle groups requesting teams with K-Means across recency, frequency, quantity and financial features. CLUSTER_ID returns the assigned group. NTILE ranks individual measures independently.</p>;
+  return <p>On the model-backed path, CUSTOMER_SEGMENT_MODEL uses K-Means configured for four clusters.
+    Its six inputs are lifetime value, days since the last order, order count, total order value, average order value and total units ordered.
+    CLUSTER_ID returns the assigned Oracle group. Separately, NTILE(4) ranks recency, frequency and monetary value into quartiles.
+    Quartile 1 contains the most recent, most frequent or highest-value records on the respective measure.
+    Recency is measured from the latest recorded order date. The SQL fallback derives groups from quartiles.</p>;
 }
 
 function ForecastOraclePanel() {
   return <div className="space-y-3">
     <h3>Daily requested component quantities</h3>
-    <p>Oracle sums order-line quantities by order date. The regression uses calendar days elapsed since the first observation in the window.</p>
-    <SqlBlock code={`SELECT TRUNC(CAST(o.created_at AS DATE)) AS order_day, SUM(oi.quantity) AS units
+    <p>At query time, Oracle SQL sums order-line quantities by order date. The regression uses calendar days elapsed since the first observation in the window.</p>
+    <SqlBlock code={`-- Daily input to the quantity regression
+SELECT TRUNC(CAST(o.created_at AS DATE)) AS order_day, SUM(oi.quantity) AS units
 FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
 WHERE o.created_at IS NOT NULL AND oi.quantity IS NOT NULL
 GROUP BY TRUNC(CAST(o.created_at AS DATE))`} />
-    <p>REGR_SLOPE and REGR_INTERCEPT project the daily total. REGR_R2 describes fit within the observed sample.</p>
+    <p>REGR_SLOPE and REGR_INTERCEPT fit the trend used to project daily units. REGR_R2 measures in-sample fit. The separately persisted REVENUE_PREDICT_MODEL predicts order value. The quantity forecast uses the SQL fit.</p>
   </div>;
 }
 
@@ -179,12 +200,14 @@ function ClustersOraclePanel() {
           PRODUCT_CLUSTER_MODEL — K-Means Clustering
         </p>
         <p className="text-sm text-[var(--color-text)] leading-relaxed">
-          A <span className="tone-teal font-mono">K-Means</span> model with the selected cluster count trained via{' '}
-          <code className="text-xs tone-teal">DBMS_DATA_MINING.CREATE_MODEL</code> on 8 component behavior
-          features (price, orders, signal activity, sentiment). Components are assigned using{' '}
-          <code className="text-xs tone-teal">CLUSTER_ID()</code> with{' '}
-          <code className="text-xs tone-teal">CLUSTER_PROBABILITY()</code> — real trained K-Means
-          on numeric features. When the model is unavailable, the SQL fallback groups by ranked scores. Its scores describe the fallback grouping.
+          On the model-backed path, selecting K (3, 5 or 10) rebuilds PRODUCT_CLUSTER_MODEL with that requested cluster count.
+          Its eight inputs are unit price, weight in kilograms, units ordered, revenue, order count, total engagement,
+          average sentiment and average virality.
+        </p>
+        <p>
+          CLUSTER_ID returns the Oracle cluster identifier. CLUSTER_PROBABILITY returns membership probability.
+          The representative is a component with the highest rounded membership probability in its group. The numerical centroid is a point in feature space.
+          The SQL fallback forms quantile groups and reports heuristic scores.
         </p>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -192,7 +215,7 @@ function ClustersOraclePanel() {
         <FeatureBadge label="ALGO_KMEANS" color="cyan" />
         <FeatureBadge label="CLUSTER_ID()" color="purple" />
         <FeatureBadge label="CLUSTER_PROBABILITY()" color="purple" />
-        <FeatureBadge label="8 Behavioral Features" color="green" />
+        <FeatureBadge label="8 Numeric Inputs" color="green" />
         <FeatureBadge label="In-DB Model Persistence" color="yellow" />
       </div>
       <SqlBlock code={`SELECT pcv.product_id,
@@ -202,7 +225,7 @@ FROM OML_PRODUCT_CLUSTER_V pcv
 ORDER BY cluster_id, membership_probability DESC`} />
       <div className="oml-model-flow">
         <div className="text-[9px] text-center text-[var(--color-text)] font-bold mb-1">DBMS_DATA_MINING K-Means Pipeline</div>
-        <DiagramBox label="OML_PRODUCT_CLUSTER_V (engineering components)" sub="8 features: price, orders, signal engagement, sentiment" color="#4F7D7B" />
+        <DiagramBox label="OML_PRODUCT_CLUSTER_V (engineering components)" sub="Price and weight · order history · signal activity" color="#4F7D7B" />
         <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ CREATE_MODEL</div>
         <DiagramBox label="PRODUCT_CLUSTER_MODEL (K-Means)" sub="ALGO_KMEANS · selected number of clusters" color="#AA643B" />
         <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ CLUSTER_ID()</div>
@@ -222,11 +245,16 @@ function InventoryOraclePanel() {
           DEMAND_SURGE_MODEL × Inventory — Availability Risk Intelligence
         </p>
         <p className="text-sm text-[var(--color-text)] leading-relaxed">
-          Joins <span className="tone-plum font-mono">DEMAND_SURGE_MODEL</span> (Random Forest) predictions with
-          live inventory levels across all fulfillment sites. Oracle scores each component in real-time using{' '}
-          <code className="text-xs tone-plum">PREDICTION_PROBABILITY()</code>, then compares predicted demand
-          against on-hand capacity to identify demand risk — components where demand-driven or market-driven demand will exceed inventory.
-          The <code className="text-xs tone-plum">demand_forecasts</code> table stores daily OML predictions.
+          This query screens inventory at active sites. On the model-backed path, each component’s SURGE probability
+          can repeat across facilities. The query reads the latest stored forecast for the component, using forecast ID to break date ties.
+          It compares site stock with an estimated requirement. A flagged row indicates a need for review.
+        </p>
+        <p>
+          For probability p on a 0–1 scale, the site calculation uses units ordered × (1 + 2.5 × p),
+          plus half the mention count and 75% of reserved units. If stored demand is missing, it also adds 65% of the reorder point.
+          Estimated demand is the greater of this rounded calculation and stored demand (zero if missing).
+          Days of coverage divides on-hand units by one seventh of positive estimated demand. With zero estimated demand, coverage is unavailable.
+          The SQL fallback uses a heuristic demand score.
         </p>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -236,60 +264,25 @@ function InventoryOraclePanel() {
         <FeatureBadge label="inventory × fulfillment_centers" color="cyan" />
         <FeatureBadge label="Days of Coverage" color="green" />
       </div>
-      <SqlBlock code={`-- OML Component Availability & Supply Risk against seeded inventory and forecasts
-WITH latest_forecast AS (
-  SELECT df.*,
-         ROW_NUMBER() OVER (
-           PARTITION BY df.product_id, df.region
-           ORDER BY df.forecast_date DESC
-         ) AS rn
-  FROM demand_forecasts df
-  WHERE df.forecast_date >= TRUNC(SYSDATE)
-),
-scored_products AS (
-  SELECT v.product_id,
-         PREDICTION(DEMAND_SURGE_MODEL USING *) AS oml_surge_prediction,
-         ROUND(PREDICTION_PROBABILITY(
-           DEMAND_SURGE_MODEL, 'SURGE' USING *
-         ) * 100, 1) AS oml_surge_probability
-  FROM oml_demand_training_v v
-)
-SELECT p.product_name,
-       fc.center_name,
-       i.quantity_on_hand,
-       i.reorder_point,
-       f.predicted_demand,
-       f.social_factor,
-       s.oml_surge_prediction,
-       s.oml_surge_probability,
-       CASE
-         WHEN i.quantity_on_hand = 0 THEN 'OUT_OF_STOCK'
-         WHEN i.quantity_on_hand < i.reorder_point * 0.5 THEN 'CRITICAL'
-         WHEN i.quantity_on_hand < f.predicted_demand THEN 'AT_RISK'
-         ELSE 'ADEQUATE'
-       END AS stock_status,
-       ROUND(
-         i.quantity_on_hand / NULLIF(f.predicted_demand / 7, 0),
-         1
-       ) AS days_of_supply,
-       GREATEST(f.predicted_demand - i.quantity_on_hand, 0) * p.unit_price
-         AS revenue_at_risk
-FROM inventory i
-JOIN products p ON p.product_id = i.product_id
-JOIN fulfillment_centers fc ON fc.center_id = i.center_id
-JOIN latest_forecast f ON f.product_id = i.product_id AND f.rn = 1
-JOIN scored_products s ON s.product_id = i.product_id
-ORDER BY s.oml_surge_probability DESC
-FETCH FIRST 25 ROWS ONLY;`} />
+      <SqlBlock code={`-- Inventory endpoint excerpt: stock status and days of coverage
+CASE
+  WHEN quantity_on_hand = 0 THEN 'OUT_OF_STOCK'
+  WHEN quantity_on_hand < reorder_point * 0.5 THEN 'CRITICAL'
+  WHEN quantity_on_hand < reorder_point THEN 'LOW'
+  WHEN quantity_on_hand < predicted_demand THEN 'AT_RISK'
+  ELSE 'ADEQUATE'
+END AS stock_status,
+CASE WHEN predicted_demand > 0
+  THEN ROUND(quantity_on_hand / (predicted_demand / 7), 1)
+  ELSE NULL
+END AS days_of_supply`} />
       <div className="oml-model-flow">
         <div className="text-[9px] text-center text-[var(--color-text)] font-bold mb-1">Component Availability & Supply Risk Pipeline</div>
-        <DiagramBox label="DEMAND_SURGE_MODEL (Random Forest)" sub="PREDICTION_PROBABILITY('SURGE') per component" color="#796087" />
-        <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ scores stored in</div>
-        <DiagramBox label="demand_forecasts (daily OML predictions)" sub="predicted_demand · social_factor · confidence band" color="#A36472" />
-        <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ JOIN</div>
-        <DiagramBox label="inventory × fulfillment_centers" sub="quantity on hand · reorder point · fulfillment site" color="#437C94" />
-        <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ COMPARE</div>
-        <DiagramBox label="Availability risk: stock status and days of supply" sub="OUT_OF_STOCK · CRITICAL · AT_RISK · ADEQUATE" color="#C74634" />
+        <DiagramBox label="Latest stored forecast + live component score + site inventory" sub="One forecast per component · site reservations and reorder point" color="#796087" />
+        <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ estimate</div>
+        <DiagramBox label="Estimated site demand" sub="Greater of stored demand and the calculated site estimate" color="#A36472" />
+        <div className="text-center text-[10px] text-[var(--color-text-dim)]">↓ compare with on-hand stock</div>
+        <DiagramBox label="Stock status and days of coverage" sub="OUT_OF_STOCK · CRITICAL · LOW · AT_RISK · ADEQUATE" color="#C74634" />
       </div>
     </div>
   );
@@ -329,7 +322,7 @@ export default function OMLAnalytics() {
   const axisDate = value => new Date(value).toISOString().slice(5, 10);
 
   return (
-    <div className="space-y-6 fade-in">
+    <div className="oml-predictions space-y-6 fade-in">
 
       {/* ── Header ──────────────────────────────── */}
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -393,9 +386,9 @@ export default function OMLAnalytics() {
         />
         <StatCard
           iconClass="oj-fwk-icon-grid"
-          label="Active ML Models"
+          label="Reported Mining Models"
           value={summaryLoading ? '…' : (summary?.MODELS_ACTIVE ?? summary?.models_active ?? '—')}
-          sub="Demand · RFM · Forecast · K-Means"
+          sub="Non-ONNX models in this schema. The primary response substitutes 4 for a zero or missing count."
           color="#4F7D7B"
           badge="In-DB"
         />
@@ -430,7 +423,7 @@ export default function OMLAnalytics() {
           id="oml-panel-demand"
           role="tabpanel"
           aria-labelledby="oml-tab-demand"
-          className="glass-card space-y-5"
+          className="glass-card"
         >
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
@@ -439,7 +432,7 @@ export default function OMLAnalytics() {
                 Component demand risk
               </h3>
               <p className="text-xs text-[var(--color-text-dim)] mt-0.5">
-                The Random Forest estimates the probability of the training label SURGE. The training rule uses signal intensity, views, count of posts and requested units. The quantity estimate scales recent requested units by that probability.
+                On the model-backed path, the Random Forest estimates the probability of the rule-defined SURGE label. The chart shows a request estimate based on recent units, surge probability and mentions.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -465,24 +458,23 @@ export default function OMLAnalytics() {
           ) : products.length === 0 ? (
             <p className="text-sm text-[var(--color-text-dim)] py-4 text-center">No components with sufficient signal intensity in this window.</p>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+            <div className="oml-demand-results">
               {/* Bar chart — predicted demand */}
-              <div className="lg:col-span-2">
+              <div>
                 <p className="text-[10px] text-[var(--color-text-dim)] uppercase tracking-wider mb-2">
-                  Top 10 — Probability-weighted request quantities
+                  Estimated request quantities for the 10 highest surge probabilities.
                 </p>
-                <ResponsiveContainer width="100%" height={260}>
+                <ResponsiveContainer width="100%" height={330}>
                   <BarChart data={products.slice(0, 10)} layout="vertical" margin={{ left: 0, right: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(49,45,42,0.12)" horizontal={false} />
                     <XAxis type="number" tick={{ fontSize: 10, fill: '#697778' }} />
-                    <YAxis type="category" dataKey="PRODUCT_NAME" tick={{ fontSize: 9, fill: '#697778' }} width={100}
-                      tickFormatter={v => v?.length > 14 ? v.slice(0, 14) + '…' : v} />
+                    <YAxis type="category" dataKey="PRODUCT_NAME" width={COMPONENT_AXIS_WIDTH} tick={<ComponentNameTick />} interval={0} />
                     <Tooltip
                       contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 11, color: 'var(--color-text)' }}
                       itemStyle={{ color: 'var(--color-text)' }}
                       labelStyle={{ color: 'var(--color-text)' }}
                       cursor={{ fill: 'rgba(49,45,42,0.08)' }}
-                      formatter={(v, n) => [formatNumber(v), n === 'PREDICTED_DEMAND' ? 'Probability-weighted requested units' : n]}
+                      formatter={(v, n) => [formatNumber(v), n === 'PREDICTED_DEMAND' ? 'Estimated requested units' : n]}
                     />
                     <Bar dataKey="PREDICTED_DEMAND" radius={[0, 4, 4, 0]}>
                       {products.slice(0, 10).map((_, i) => (
@@ -494,7 +486,7 @@ export default function OMLAnalytics() {
               </div>
 
               {/* Table */}
-              <div className="lg:col-span-3 overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="text-[10px] text-[var(--color-text-dim)] uppercase tracking-wider border-b border-[var(--color-border)]">
@@ -534,9 +526,9 @@ export default function OMLAnalytics() {
           {/* Model explanation */}
           <div className="rounded-lg p-3 text-[10px] flex flex-wrap gap-x-6 gap-y-1"
             style={{ background: 'rgba(170,100,59,0.06)', border: '1px dashed rgba(170,100,59,0.3)', color: 'var(--color-text)' }}>
-            <span><strong>Model:</strong> DEMAND_SURGE_MODEL (ALGO_RANDOM_FOREST, 50 trees)</span>
+            <span><strong>Model:</strong> DEMAND_SURGE_MODEL (ALGO_RANDOM_FOREST, configured for 50 trees)</span>
             <span><strong>Scoring:</strong> PREDICTION() / PREDICTION_PROBABILITY()</span>
-            <span><strong>Features:</strong> 12 — category, price, demand signals, sentiment, acknowledgements, shares, reach, demand priority, elevated signals, rising signals, units_sold, revenue</span>
+            <span><strong>Features:</strong> category, unit_price, total_posts, avg_sentiment, total_likes, total_shares, total_views, avg_virality, viral_posts, rising_posts, units_sold, revenue</span>
             <span><strong>Engine:</strong> Oracle DBMS_DATA_MINING — trained model persists in database</span>
           </div>
         </section>
@@ -550,7 +542,7 @@ export default function OMLAnalytics() {
           id="oml-panel-rfm"
           role="tabpanel"
           aria-labelledby="oml-tab-rfm"
-          className="glass-card space-y-5"
+          className="glass-card"
         >
           <div>
               <h3 className="text-base font-bold flex items-center gap-2">
@@ -558,17 +550,19 @@ export default function OMLAnalytics() {
                 Engineering Team Request Patterns
               </h3>
             <p className="text-xs text-[var(--color-text-dim)] mt-0.5">
-              CUSTOMER_SEGMENT_MODEL (K-Means, 4 clusters) via DBMS_DATA_MINING +{' '}
+              Model-backed path: CUSTOMER_SEGMENT_MODEL (K-Means, four requested clusters) via DBMS_DATA_MINING +{' '}
               <code className="tone-plum">NTILE(4)</code> analytical ranks alongside CLUSTER_ID() scoring
             </p>
           </div>
 
           {segLoading ? <p>Reading engineering team requests…</p> : segError ? <p role="alert">{segError}</p> : !customers.length ? <p>No requesting teams returned.</p> : <>
             <p>Compare request frequency and days since the last request. The existing model also uses procurement value and quantity. Cluster numbers describe similar input records.</p>
-            <label>Cluster <select value={selectedSegment ?? ''} onChange={e => setSelectedSegment(e.target.value || null)}><option value="">All clusters</option>
+            <label className="oml-team-filter">Cluster <select value={selectedSegment ?? ''} onChange={e => setSelectedSegment(e.target.value || null)}><option value="">All clusters</option>
               {[...new Set(customers.map(c => c.OML_CLUSTER_ID).filter(n => n != null))].sort((a,b)=>a-b).map(id => <option key={id}>{id}</option>)}</select></label>
-            <table className="w-full text-left"><thead><tr><th>Requesting team</th><th>Orders</th><th>Days since last request</th><th>Oracle cluster</th></tr></thead>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left"><thead><tr><th>Requesting team</th><th>Orders</th><th>Days since last request</th><th>Oracle cluster</th></tr></thead>
               <tbody>{customers.filter(c => !selectedSegment || String(c.OML_CLUSTER_ID) === selectedSegment).map(c => <tr key={c.CUSTOMER_ID}><td>{c.FULL_NAME}</td><td>{c.ORDER_COUNT}</td><td>{c.DAYS_SINCE_LAST_ORDER}</td><td>{segData.meta?.algorithm === 'ALGO_KMEANS' ? c.OML_CLUSTER_ID : 'Unavailable'}</td></tr>)}</tbody></table>
+            </div>
           </>}
         </section>
       )}
@@ -577,7 +571,7 @@ export default function OMLAnalytics() {
           Tab 3 — Component Requirements Forecast
       ══════════════════════════════════════════ */}
       {activeTab === 'forecast' && (
-        <section id="oml-panel-forecast" role="tabpanel" aria-labelledby="oml-tab-forecast" className="glass-card p-4 space-y-4">
+        <section id="oml-panel-forecast" role="tabpanel" aria-labelledby="oml-tab-forecast" className="glass-card">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h3 className="font-semibold">Component Requirements Forecast</h3>
               <p>Requested units per day across components with recorded order lines.</p></div>
@@ -619,7 +613,7 @@ export default function OMLAnalytics() {
           id="oml-panel-clusters"
           role="tabpanel"
           aria-labelledby="oml-tab-clusters"
-          className="glass-card space-y-5"
+          className="glass-card"
         >
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
@@ -785,7 +779,7 @@ export default function OMLAnalytics() {
           id="oml-panel-inventory"
           role="tabpanel"
           aria-labelledby="oml-tab-inventory"
-          className="glass-card space-y-5"
+          className="glass-card"
         >
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
@@ -819,7 +813,7 @@ export default function OMLAnalytics() {
                   <p className="text-xl font-bold text-[#C74634]">{invData.summary.critical_count}</p>
                 </div>
                 <div className="rounded-lg p-3 text-center" style={{ background: '#437C9411', border: '1px solid #437C9433' }}>
-                  <p className="text-[10px] text-[var(--color-text-dim)] mb-1">At Risk (demand {'>'} capacity)</p>
+                  <p className="text-[10px] text-[var(--color-text-dim)] mb-1">At Risk (above stock, after reorder checks)</p>
                   <p className="text-xl font-bold text-[#437C94]">{invData.summary.at_risk_count}</p>
                 </div>
                 <div className="rounded-lg p-3 text-center" style={{ background: '#AA643B11', border: '1px solid #AA643B33' }}>
@@ -833,7 +827,7 @@ export default function OMLAnalytics() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div className="oml-inventory-charts">
                 {/* Capacity status distribution */}
                 <div>
                   <p className="text-[10px] text-[var(--color-text-dim)] uppercase tracking-wider mb-2 text-center">
@@ -901,15 +895,14 @@ export default function OMLAnalytics() {
                   <p className="text-[10px] text-[var(--color-text-dim)] uppercase tracking-wider mb-2">
                     Highest Surge Probability
                   </p>
-                  <ResponsiveContainer width="100%" height={200}>
+                  <ResponsiveContainer width="100%" height={270}>
                     <BarChart
                       data={invData.alerts.filter(a => a.OML_SURGE_PREDICTION === 'SURGE').slice(0, 8)}
                       layout="vertical" margin={{ left: 0, right: 8 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(49,45,42,0.12)" horizontal={false} />
                       <XAxis type="number" tick={{ fontSize: 9, fill: '#697778' }} domain={[0, 100]} />
-                      <YAxis type="category" dataKey="PRODUCT_NAME" tick={{ fontSize: 8, fill: '#697778' }} width={90}
-                        tickFormatter={v => v?.length > 12 ? v.slice(0, 12) + '…' : v} />
+                      <YAxis type="category" dataKey="PRODUCT_NAME" width={COMPONENT_AXIS_WIDTH} tick={<ComponentNameTick />} interval={0} />
                       <Tooltip
                         contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 11, color: 'var(--color-text)' }}
                         itemStyle={{ color: 'var(--color-text)' }}
@@ -992,9 +985,9 @@ export default function OMLAnalytics() {
               {/* Model explanation */}
               <div className="rounded-lg p-3 text-[10px] flex flex-wrap gap-x-6 gap-y-1"
                 style={{ background: 'rgba(121,96,135,0.06)', border: '1px dashed rgba(121,96,135,0.3)', color: 'var(--color-text)' }}>
-                <span><strong>Model:</strong> DEMAND_SURGE_MODEL (ALGO_RANDOM_FOREST, 50 trees)</span>
+                <span><strong>Model:</strong> DEMAND_SURGE_MODEL (ALGO_RANDOM_FOREST, configured for 50 trees)</span>
                 <span><strong>Scoring:</strong> Component-level surge probability alongside facility stock</span>
-                <span><strong>Data:</strong> demand_forecasts (daily OML predictions) × inventory × fulfillment_centers</span>
+                <span><strong>Data:</strong> Latest stored component forecast, inventory and fulfillment_centers</span>
                 <span><strong>Engine:</strong> Oracle DBMS_DATA_MINING - component demand classification and inventory analysis</span>
               </div>
             </>

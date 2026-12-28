@@ -1,5 +1,5 @@
 [Unit]
-Description=Install PeakGear Gen2 host payload before user services
+Description=Install the Asterion Racing host payload before user services
 Wants=network-online.target
 After=network-online.target systemd-user-sessions.service
 ConditionPathExists=!/home/opc/.peakgear-release-ready

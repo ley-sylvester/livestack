@@ -2,28 +2,40 @@
 
 ## Introduction
 
-This walkthrough covers the data preparation and evidence analysis portions of F1.
+Start with the race incident, prepare the Iceberg-backed telemetry in Oracle, and create a reusable view for the lap-46 observation. Use the report and simulations to support a design recommendation.
 
-Estimated Time: **60 minutes**
+Estimated Time: **Approximately 60 minutes** with the required services and prepared workflows ready. Timing is subject to live rehearsal.
 
 ### Objectives
 
-- Create your lap view, cite the engineering report and explain which designs meet the thermal limit.
+- Run the prepared telemetry workflow and verify its Silver-stage Oracle output.
+- Create and verify `AIEL_PUMP_LAPS`.
+- Check the source report and compare cooling designs by thermal eligibility and added mass.
 
-## Prerequisites
+### Prerequisites
 
-Start in your assigned [LiveLabs reservation](?lab=getstarted).
+Open the application from your assigned [LiveLabs reservation](?lab=getstarted). Check that the prepared Iceberg source and Data Transforms workflow are available and that you can open Data Studio and the SQL worksheet with the reservation’s `PG` credentials. The catalog exercise requires permission to create a view. Allow additional time if service setup, sign-in, or a worksheet fallback is needed.
 
 ## Demo Flow
 
-| Time | Exercise | Focus |
+| Time | Scene | Focus |
 | ---: | --- | --- |
-| 10 minutes | [Introduction](?lab=introduction) and [Operations Dashboard](?lab=operations-dashboard) | Identify the engineering question and the supplied lap-46 observation. |
-| 15 minutes | [Transform Iceberg Data](?lab=process-bronze-to-silver) | Follow the telemetry from the prepared Iceberg source into your Oracle schema. |
-| 15 minutes | [Data Catalog and AI Assist](?lab=data-catalog) | Create your lap view from the transformed data and check the temperature difference. |
-| 10 minutes | [Thermal Event Monitoring](?lab=thermal-event-monitoring) | Retrieve and cite the report passage about temperature, pressure and flow. |
-| 10 minutes | [Ask Your Data](?lab=ask-your-data) | Inspect the generated SQL and explain which designs meet the thermal limit. |
+| 10 minutes | [Introduction](?lab=introduction) and [Engineering Operations Dashboard](?lab=operations-dashboard) | Review the case context. In **Engineering Operations**, identify `ASTERION-R1`, car `01`, lap `46`. If the dashboard shows **Awaiting telemetry processing**, continue to the transformation. |
+| 15 minutes | [Transform Iceberg Data](?lab=process-bronze-to-silver) | Run the prepared workflow and verify the output in `PG.AIEL_PUMP_SOURCE`. Return to **Engineering Operations**, click **Refresh**, and check **Lap 46 observation** using Task 2 of the dashboard guide. |
+| 15 minutes | [Data Catalog and Table AI Assist](?lab=data-catalog) | Use the verified Silver output to create and query `AIEL_PUMP_LAPS`. Confirm the view owner and the **13 °C** difference for the lap-46 row. |
+| 10 minutes | [Engineering Evidence Search](?lab=thermal-event-monitoring) | Retrieve the relevant passage and open `ENG-RPT-01.pdf`. Compare the recorded temperature, pressure, and flow with the curated observation when available. |
+| 10 minutes | [Ask Your Data](?lab=ask-your-data) | Inspect the SQL and verify the simulation rows. Compare added mass only among designs that meet the thermal limit. Use the worksheet fallback in the exercise if needed. |
 
-## Conclusion
+If the transformation cannot run, leave view creation and database verification pending. Continue with the report and simulation comparison, and cite the sources you were able to verify.
 
-For the full first session, including the prepared-agent lookup and saved-view handoff, use the [Foundation Event Path (75 Minutes)](?lab=foundation-path).
+## Conclusion: Business Outcome
+
+Use the report to document the lap-46 observation and the simulation rows to support recommending Design B. If you completed the transformation and verified the view, cite the curated Oracle row as additional evidence. If either step was unavailable, record that verification as pending. Sourcing approval and human engineering release are separate decisions.
+
+The [Foundation Event Path (75 Minutes)](?lab=foundation-path) is a separate event experience that includes the prepared sourcing-agent lookup and saved-view handoff.
+
+## Acknowledgements
+
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
+- **Last Updated By/Date** - Ley Sylvester December 2026

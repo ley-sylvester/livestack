@@ -86,14 +86,14 @@ def reconcile(client, user):
         if error.status != 404:
             raise
         client.request("POST", "/v1/auth/groups", {
-            "groupName": GROUP, "description": "PeakGear Data Transforms and bronze catalog writers"})
+            "groupName": GROUP, "description": "Asterion Data Transforms and Bronze catalog writers"})
         group = client.request("GET", path)
     # Group details omit members; use the dedicated membership endpoint.
     principals = client.request("GET", path + "/principals").get("principals", [])
     if not any(p.get("principalType") == "USER" and p.get("principalName") == user for p in principals):
         client.request("POST", path + "/principals:add", {
             "principals": [{"principalType": "USER", "principalName": user}],
-            "description": "PeakGear catalog writer membership"})
+            "description": "Asterion catalog writer membership"})
     for scope, required in GRANTS.items():
         endpoint = "/v1/auth/grants/" + scope
         missing = required - privileges_for_group(client.request("GET", endpoint))
@@ -101,7 +101,7 @@ def reconcile(client, user):
             client.request("POST", endpoint, {
                 "principalType": "GROUP", "principalName": GROUP,
                 "privileges": [{"privilegeName": p} for p in sorted(missing)],
-                "description": "PeakGear catalog discovery and writer access"})
+                "description": "Asterion catalog discovery and writer access"})
         print(f"[aicat-access] {scope}: checked {', '.join(sorted(required))}", flush=True)
 
 

@@ -1,19 +1,10 @@
-
 # Engineering Requirements Network
 
 ## Introduction
 
-**Asterion Racing** engineers need to understand the relationships between engineering designs, required components, inspection activities, qualifications, and test plans.
+**Asterion Racing** uses the Engineering Requirements Network to trace a cooling design to its required component, inspections, and test plan. In this scene, you will follow Design B to the revised mounting bracket and check what the plan requires for each completed kit.
 
-Reviewing these requirements as isolated records can make it difficult to identify indirect dependencies.
-
-**Oracle Graph** in the **Oracle AI Database** represents engineering entities as vertices and their relationships as directed edges. Graph queries allow applications to retrieve connected engineering information from prepared lakehouse data.
-
-The **Engineering Requirements Network** presents these relationships as an interactive graph.
-
-In this scene, you will explore the requirements associated with Design B, follow engineering dependencies, and verify the required checks against their supporting test plan.
-
-*Asterion video placeholder: Engineering Requirements Network.*
+Oracle AI Database uses the SQL/PGQ `GRAPH_TABLE` operator to retrieve directed, single-edge relationships from the `AIEL_ENGINEERING_GRAPH` SQL property graph. The browser draws the returned relationships and lets you explore them by selecting nodes.
 
 Estimated Time: **10 minutes**
 
@@ -21,146 +12,74 @@ Estimated Time: **10 minutes**
 
 In this scene, you will:
 
-- Explore engineering relationships using a property graph.
-- Identify the components and checks required by a design.
-- Follow direct and indirect engineering dependencies.
-- Explore incoming and outgoing relationships.
-- Verify engineering requirements against a source document.
+- Identify the part and inspections required by Design B.
+- Follow an indirect dependency and examine it from the receiving node.
+- Verify the required checks in the original test plan.
 
 ## Task 1: Open the Engineering Requirements Network
 
-![Asterion screenshot placeholder: Sidebar navigation showing Engineering Requirements Network and the Design dependencies page](images/task-1-open-engineering-requirements-network.png)
+![Serve Data menu with Engineering Requirements Network](images/placeholder-asterion-task-1-1.png)
 
-Open **Engineering Requirements Network**:
-
-1. In the left sidebar, expand **Serve Data**.
+1. In the Asterion Racing sidebar, expand **Serve Data**.
 2. Select **Engineering Requirements Network**.
 3. Confirm that the page heading is **Design dependencies**.
-4. Review the graph and its legend.
 
-The graph contains engineering entities represented using the following visual categories:
+## Task 2: Inspect Design B’s outgoing relationships
 
-- Design
-- Component
-- Inspection
-- Qualification
-- Test plan
+![Design B with its outgoing part and inspection relationships](images/placeholder-asterion-task-2-1.png)
 
-5. Select **Design B** if it is not already selected.
+1. Select **Design B** if it is not already selected.
+2. In the relationship list, identify **requires part → BRACKET-B**.
+3. Find the two **requires check** relationships to **Mounting inspection** and **Leak test**.
 
-This page belongs to Serve Data because it presents engineering relationships prepared through the AI Lakehouse.
+## Task 3: Follow an indirect inspection dependency
 
-## Task 2: Inspect the design relationships
+![Mounting inspection linked to Inspection qualification](images/placeholder-asterion-task-3-1.png)
 
-![Asterion screenshot placeholder: Design B selected with its outgoing component and inspection relationships](images/task-2-design-b-relationships.png)
+1. From **Design B**, click **Explore Mounting inspection**.
+2. Find the outgoing **requires** relationship to **Inspection qualification**.
+3. Trace the indirect path in the display by following two returned relationships: **Design B → Mounting inspection → Inspection qualification**.
+4. Click **Explore Inspection qualification**.
 
-Review the relationships associated with Design B:
+## Task 4: Review the incoming relationship
 
-1. With **Design B** selected, review its outgoing relationships.
-2. Locate the **requires part** relationship.
-3. Click **Explore BRACKET-B**.
-4. Review the component identifier.
-5. Click **Explore Design B** to return to the design.
-6. Review the two **requires check** relationships.
-7. Record the names of the required checks.
+![Inspection qualification with its incoming relationship](images/placeholder-asterion-task-4-1.png)
 
-The relationship labels describe how each entity is connected to the design.
-
-**Note:** A required component and a required inspection activity represent different engineering requirements.
-
-## Task 3: Follow an indirect engineering dependency
-
-Explore the dependencies associated with mounting inspection:
-
-1. Select **Design B**.
-2. Click **Explore Mounting inspection**.
-3. Review the relationships associated with Mounting inspection.
-
-![Asterion screenshot placeholder: Mounting inspection selected with its design, qualification, and test plan relationships](images/task-3-mounting-inspection-dependencies.png)
-
-4. Locate the **requires** relationship.
-5. Click **Explore Inspection qualification**.
-6. Review the selected qualification and its connected relationship.
-
-![Asterion screenshot placeholder: Inspection qualification selected in the engineering graph](images/task-3-inspection-qualification.png)
-
-7. Trace the relationship path from Design B through Mounting inspection to Inspection qualification.
-
-Compare this two-edge dependency with the direct relationship between Design B and Leak test.
-
-The graph makes indirect engineering dependencies visible without requiring engineers to inspect separate records manually.
-
-## Task 4: Explore incoming relationships
-
-![Asterion screenshot placeholder: Inspection qualification showing its incoming relationship from Mounting inspection](images/task-4-incoming-qualification-relationship.png)
-
-Review the dependency from the opposite direction:
-
-1. Select **Inspection qualification**.
-2. Read its incoming relationship.
-3. Identify the activity that requires this qualification.
-4. Click **Explore Mounting inspection**.
-5. Click **Explore Design B** to return to the design.
-
-The graph allows engineers to examine a requirement from either connected entity while preserving the original relationship direction.
-
-6. Use **Zoom in** and **Zoom out** to inspect the graph.
-7. Click **Reset graph** to restore the original graph view.
-
-**Note:** Zoom changes the display scale. It does not change the number of relationships retrieved from the database.
-
-The application retrieves engineering relationships from the Oracle property graph using a SQL/PGQ `GRAPH_TABLE` query. Selecting entities allows you to explore the returned relationships interactively.
+1. With **Inspection qualification** selected, read the incoming relationship. **Mounting inspection** requires this qualification.
+2. If needed, use **Zoom in** and **Zoom out** to inspect the graph. These controls change the display scale. **Reset graph** restores the initial scale and selection.
+3. With the qualification selected, click **Explore Mounting inspection** to return to the check.
 
 ## Task 5: Verify the checks against the test plan
 
-1. Select **Design B**.
-2. Click **Explore Mounting inspection**.
-3. Locate the **documented in** relationship.
-4. Click **Explore TP-B-01**.
-5. Review the incoming relationships associated with the selected test plan.
+1. Under **Mounting inspection**, locate **documented in** and click **Explore TP-B-01**.
+2. Confirm that the selected test plan has incoming **documented in** links from **Mounting inspection** and **Leak test**. Read each relationship from the check to the plan.
 
-![Asterion screenshot placeholder: TP-B-01 selected with incoming relationships from both required checks](images/task-5-test-plan-relationships.png)
+   ![Required check linked to the TP-B-01 test plan](images/placeholder-asterion-task-5-1.png)
 
-The graph identifies the test plan associated with the required engineering checks.
+3. Open **Serve Data → Engineering Evidence Search**. In **Search the engineering evidence**, enter:
 
-Verify these requirements against the source document:
+   ```text
+   <copy>
+   What mounting inspection and leak test are required for a completed Design B kit?
+   </copy>
+   ```
 
-6. In the left sidebar, expand **Serve Data**.
-7. Select **Engineering Evidence Search**.
-8. Enter the following question:
+4. Click **Search** and check that the result identifies `TP-B-01.pdf`. Click **View Source Document ↗** and confirm that each completed Design B kit requires a mounting inspection and a leak test before human engineering release.
 
-    ```text
-    What mounting inspection and leak test are required for a completed Design B kit?
-    ```
+   ![TP-B-01 PDF showing the required mounting inspection and leak test](images/placeholder-asterion-task-5-original-test-plan.png)
 
-9. Click **Search**.
-10. Review the returned passage and confirm that the source document is `TP-B-01.pdf`.
+The graph identifies the required checks and links them to the test plan. Document retrieval provides the supporting passage and a link to the original PDF.
 
-![Asterion screenshot placeholder: Engineering Evidence Search showing the TP-B-01 passage and source document link](images/task-5-test-plan-evidence-search.png)
+The component catalog can show stock availability. Sourcing approval authorizes obtaining the part. Human engineering release requires accepted inspection results for each completed kit.
 
-11. Click **View Source Document**.
-12. Review the test plan and compare its requirements with the graph relationships.
-
-![Asterion screenshot placeholder: TP-B-01 source PDF showing the required inspection activities](images/task-5-verify-source-test-plan.png)
-
-Confirm that each completed Design B kit requires a mounting inspection and a leak test before human engineering release.
-
-**Important:** The graph identifies required activities and their dependencies. The test plan documents those requirements. Neither establishes that a specific kit has passed inspection.
-
-Actual inspection results are required before final engineering release.
+If you are following the [Foundation Event Path](?lab=foundation-path), keep `TP-B-01` as the source for the required checks in your sourcing discussion. The [Engineering Evidence Search lab](?lab=thermal-event-monitoring) covers the document retrieval workflow in more detail.
 
 ## Conclusion: Business Outcome
 
-The Engineering Requirements Network shows how Asterion Racing can use connected engineering data to understand design requirements and dependencies.
-
-Oracle Graph represents components, inspection activities, qualifications, and test plans as connected entities within the Oracle AI Database.
-
-Engineers can explore direct and indirect relationships, identify prerequisite activities, and verify requirements against supporting engineering documents.
-
-For Asterion, this provides a traceable way to understand engineering dependencies and distinguish required activities from verified inspection outcomes.
+Asterion Racing can trace Design B’s part and inspection requirements, identify the qualification needed for mounting inspection, and verify the requirements against the original test plan.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

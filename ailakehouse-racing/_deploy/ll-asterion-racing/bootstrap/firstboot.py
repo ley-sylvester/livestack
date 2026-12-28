@@ -188,7 +188,7 @@ def main():
             raise RuntimeError('Installed release marker exists without complete payload')
     start_user_services(HOME)
     (HOME / '.peakgear-release-ready').touch(mode=0o600)
-    print('PeakGear release installed and services started')
+    print('Asterion Racing release installed and services started')
 
 
 if __name__ == '__main__':
@@ -197,5 +197,5 @@ if __name__ == '__main__':
     except Exception as exc:
         # The PAR is a credential. Never include the URL or the underlying
         # urllib exception in systemd logs.
-        print(f'PeakGear first boot failed: {exc}', file=sys.stderr)
+        print(f'Asterion Racing first boot failed: {exc}', file=sys.stderr)
         raise SystemExit(1)

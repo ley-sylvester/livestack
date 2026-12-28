@@ -12,7 +12,7 @@
  */
 
 SET SERVEROUTPUT ON
-PROMPT Enriching PeakGear product mention clusters...
+PROMPT Enriching Asterion component mention clusters...
 
 DECLARE
     v_inserted NUMBER := 0;

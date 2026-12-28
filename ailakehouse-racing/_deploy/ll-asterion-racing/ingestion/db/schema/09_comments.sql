@@ -146,9 +146,9 @@ COMMENT ON COLUMN brands.updated_at IS
 COMMENT ON COLUMN brand_influencer_links.link_id IS
   'Unique link identifier (PK)';
 COMMENT ON COLUMN brand_influencer_links.brand_id IS
-  'FK to brands, used as brands and partners in this PeakGear sporting goods demo. JOIN brands ON brands.brand_id = brand_influencer_links.brand_id';
+  'FK to brands, which identifies suppliers and partners in the Asterion Racing workshop. JOIN brands ON brands.brand_id = brand_influencer_links.brand_id';
 COMMENT ON COLUMN brand_influencer_links.influencer_id IS
-  'FK to influencers, used as signal sources in this PeakGear sporting goods demo. JOIN influencers ON influencers.influencer_id = brand_influencer_links.influencer_id';
+  'FK to influencers, which identifies engineering demand signal sources in the Asterion Racing workshop. JOIN influencers ON influencers.influencer_id = brand_influencer_links.influencer_id';
 COMMENT ON COLUMN brand_influencer_links.relationship_type IS
   'Relationship type retained from the original schema; in this demo values represent brand or partner-source signal relationships.';
 COMMENT ON COLUMN brand_influencer_links.post_count IS

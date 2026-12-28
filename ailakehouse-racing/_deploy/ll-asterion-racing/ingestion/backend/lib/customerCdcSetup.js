@@ -21,30 +21,30 @@ const STUDIO_REPLICATE_RECIPE_NAME = 'Replicate';
 const STUDIO_TOKEN_CACHE_TTL_MS = 50 * 60 * 1000;
 const CDC_RUNTIME_PROCESS_PATTERNS = [/^E\d+$/i, /^R\d+$/i, /^ENSCDC$/i, /^RNSCDC$/i];
 const BASELINE_CUSTOMERS = [
-  ['NS10001', 'Maya Chen', 'B2C', 'maya.chen@peakgear.example', '+1-415-555-0101', 'GOLD', 'Trail Running', 34, 118500, '2024-01-12 09:30:00'],
-  ['NS10002', 'Jordan Ellis', 'B2C', 'jordan.ellis@trailmail.example', '+1-503-555-0184', 'SILVER', 'Outdoor Fitness', 41, 94200, '2023-11-03 14:15:00'],
-  ['NS10003', 'Priya Nair', 'B2B', 'priya.nair@summitco.example', '+1-650-555-0128', 'PLATINUM', 'Corporate Wellness', 38, 164000, '2022-08-19 10:45:00'],
-  ['NS10004', 'Diego Ramirez', 'B2C', 'diego.ramirez@outdoorhub.example', '+1-512-555-0142', 'BRONZE', 'Cycling', 29, 72000, '2025-02-07 16:20:00'],
-  ['NS10005', 'Avery Brooks', 'B2C', 'avery.brooks@peakgear.example', '+1-206-555-0193', 'GOLD', 'Hiking', 46, 132750, '2023-04-22 11:10:00'],
-  ['NS10006', 'Noah Stein', 'B2B', 'noah.stein@northclub.example', '+1-312-555-0165', 'SILVER', 'Team Sports', 52, 109400, '2021-12-14 13:05:00'],
-  ['NS10007', 'Lina Okafor', 'B2C', 'lina.okafor@trailmail.example', '+1-404-555-0119', 'PLATINUM', 'Performance Training', 31, 151200, '2024-07-09 08:55:00'],
-  ['NS10008', 'Sofia Martinez', 'B2C', 'sofia.martinez@peakgear.example', '+1-786-555-0136', 'SILVER', 'Yoga', 27, 68500, '2025-01-28 15:40:00'],
-  ['NS10009', 'Ethan Park', 'B2C', 'ethan.park@outdoorhub.example', '+1-213-555-0181', 'GOLD', 'Climbing', 36, 124300, '2022-10-05 12:25:00'],
-  ['NS10010', 'Amara Johnson', 'B2B', 'amara.johnson@urbanfit.example', '+1-646-555-0177', 'BRONZE', 'Retail Partner', 44, 98750, '2023-06-17 09:05:00'],
-  ['NS10011', 'Felix Weber', 'B2C', 'felix.weber@summitco.example', '+1-720-555-0123', 'SILVER', 'Skiing', 39, 116800, '2024-12-02 17:30:00'],
-  ['NS10012', 'Nora Haddad', 'B2C', 'nora.haddad@peakgear.example', '+1-617-555-0162', 'GOLD', 'Running', 33, 105600, '2023-09-25 10:00:00'],
-  ['NS10013', 'Kai Thompson', 'B2C', 'kai.thompson@trailmail.example', '+1-808-555-0149', 'BRONZE', 'Surf Training', 25, 59300, '2025-03-18 14:50:00'],
-  ['NS10014', 'Elena Rossi', 'B2B', 'elena.rossi@alpineworks.example', '+1-303-555-0198', 'PLATINUM', 'Wholesale', 48, 188200, '2022-05-31 11:35:00'],
-  ['NS10015', 'Marcus Green', 'B2C', 'marcus.green@outdoorhub.example', '+1-901-555-0115', 'SILVER', 'Basketball', 42, 87400, '2021-07-16 13:45:00'],
-  ['NS10016', 'Tessa Morgan', 'B2C', 'tessa.morgan@peakgear.example', '+1-602-555-0188', 'GOLD', 'Triathlon', 37, 143900, '2024-03-08 09:25:00'],
-  ['NS10017', 'Ravi Shah', 'B2B', 'ravi.shah@fitfleet.example', '+1-214-555-0166', 'SILVER', 'Corporate Fitness', 45, 129500, '2023-01-20 12:10:00'],
-  ['NS10018', 'Isla Campbell', 'B2C', 'isla.campbell@trailmail.example', '+1-801-555-0172', 'BRONZE', 'Camping', 28, 64100, '2025-04-04 16:05:00'],
-  ['NS10019', 'Owen Miller', 'B2C', 'owen.miller@summitco.example', '+1-314-555-0131', 'GOLD', 'Golf', 54, 158700, '2022-09-13 10:30:00'],
-  ['NS10020', 'Grace Turner', 'B2C', 'grace.turner@peakgear.example', '+1-704-555-0191', 'SILVER', 'Women Fitness', 32, 93400, '2024-05-27 08:40:00'],
-  ['NS10021', 'Leo Svensson', 'B2B', 'leo.svensson@nordictrail.example', '+1-971-555-0157', 'PLATINUM', 'Outdoor Retail', 50, 201600, '2021-11-11 15:55:00'],
-  ['NS10022', 'Hannah Bauer', 'B2C', 'hannah.bauer@outdoorhub.example', '+1-414-555-0124', 'BRONZE', 'Family Recreation', 40, 81200, '2023-08-06 11:50:00'],
-  ['NS10023', 'Mateo Alvarez', 'B2C', 'mateo.alvarez@trailmail.example', '+1-915-555-0186', 'GOLD', 'Soccer', 30, 101900, '2024-10-21 14:35:00'],
-  ['NS10024', 'Chloe Bennett', 'B2C', 'chloe.bennett@peakgear.example', '+1-615-555-0169', 'SILVER', 'Pilates', 35, 97750, '2022-02-24 09:15:00'],
+  ['NS10001', 'Powertrain Crew 1', 'B2B', 'crew01@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10002', 'Race Engineering Crew 1', 'B2B', 'crew02@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10003', 'Instrumentation Crew 1', 'B2B', 'crew03@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10004', 'Inspection Crew 1', 'B2B', 'crew04@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10005', 'Circuit Logistics Crew 1', 'B2B', 'crew05@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10006', 'Assembly Crew 1', 'B2B', 'crew06@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10007', 'Hydraulics Crew 1', 'B2B', 'crew07@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10008', 'Track Support Crew 1', 'B2B', 'crew08@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10009', 'Powertrain Crew 2', 'B2B', 'crew09@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10010', 'Race Engineering Crew 2', 'B2B', 'crew10@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10011', 'Instrumentation Crew 2', 'B2B', 'crew11@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10012', 'Inspection Crew 2', 'B2B', 'crew12@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10013', 'Circuit Logistics Crew 2', 'B2B', 'crew13@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10014', 'Assembly Crew 2', 'B2B', 'crew14@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10015', 'Hydraulics Crew 2', 'B2B', 'crew15@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10016', 'Track Support Crew 2', 'B2B', 'crew16@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10017', 'Powertrain Crew 3', 'B2B', 'crew17@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10018', 'Race Engineering Crew 3', 'B2B', 'crew18@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10019', 'Instrumentation Crew 3', 'B2B', 'crew19@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10020', 'Inspection Crew 3', 'B2B', 'crew20@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10021', 'Circuit Logistics Crew 3', 'B2B', 'crew21@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10022', 'Assembly Crew 3', 'B2B', 'crew22@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10023', 'Hydraulics Crew 3', 'B2B', 'crew23@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
+  ['NS10024', 'Track Support Crew 3', 'B2B', 'crew24@asterion.example', null, 'STANDARD', 'Engineering Operations', null, null, '2026-01-01 00:00:00'],
 ].map(([sourceCustomerId, customerName, customerType, email, phone, loyaltyTier, marketSegment, age, income, registrationDate]) => ({
   sourceCustomerId,
   customerName,
@@ -151,17 +151,17 @@ function getCdcConfig() {
       runtimePassword: process.env.GOLDENGATE_ADMIN_PASSWORD
         || process.env.DBPASSWORD
         || 'peakgear',
-      deployment: cleanText(process.env.GOLDENGATE_DEPLOYMENT) || 'PeakGearCDC',
+      deployment: cleanText(process.env.GOLDENGATE_DEPLOYMENT) || 'AsterionCDC',
       extractName: cleanText(process.env.GOLDENGATE_EXTRACT_NAME) || 'ENSCDC',
       replicatName: cleanText(process.env.GOLDENGATE_REPLICAT_NAME) || 'RNSCDC',
       sourceAlias: cleanText(process.env.GOLDENGATE_SOURCE_ALIAS) || 'netsuite_src',
       targetAlias: cleanText(process.env.GOLDENGATE_TARGET_ALIAS) || 'adb_pg',
       targetAdminUser: (cleanText(process.env.GOLDENGATE_TARGET_ADMIN_USER) || DEFAULT_TARGET_GG_ADMIN_USER).toUpperCase(),
       targetAdminPassword: getTargetGoldenGatePassword(),
-      sourceConnectionName: cleanText(process.env.GOLDENGATE_STUDIO_SOURCE_CONNECTION) || 'PeakGear_NetSuite_Source',
-      targetConnectionName: cleanText(process.env.GOLDENGATE_STUDIO_TARGET_CONNECTION) || 'PeakGear_ADB_Target',
-      deploymentConnectionName: cleanText(process.env.GOLDENGATE_STUDIO_DEPLOYMENT_CONNECTION) || 'PeakGear_GoldenGate_Runtime',
-      pipelineName: cleanText(process.env.GOLDENGATE_STUDIO_PIPELINE_NAME) || 'PeakGear_NetSuite_Customers_CDC',
+      sourceConnectionName: cleanText(process.env.GOLDENGATE_STUDIO_SOURCE_CONNECTION) || 'Asterion_NetSuite_Source',
+      targetConnectionName: cleanText(process.env.GOLDENGATE_STUDIO_TARGET_CONNECTION) || 'Asterion_ADB_Target',
+      deploymentConnectionName: cleanText(process.env.GOLDENGATE_STUDIO_DEPLOYMENT_CONNECTION) || 'Asterion_GoldenGate_Runtime',
+      pipelineName: cleanText(process.env.GOLDENGATE_STUDIO_PIPELINE_NAME) || 'Asterion_NetSuite_Customers_CDC',
       productName: 'Oracle GoldenGate Studio Free',
     },
   };
@@ -843,7 +843,7 @@ async function ensureStudioJob(config, token, pipeline) {
       timeoutMs: 60000,
       body: {
         name: pipelineName,
-        description: pipeline?.description || 'Replicate NetSuite customer changes into the PeakGear Bronze customer table',
+        description: pipeline?.description || 'Replicate NetSuite customer changes into the Asterion Bronze customer mirror',
         associatedId: pipeline.id,
       },
     });
@@ -957,7 +957,7 @@ async function uploadStudioWallet(config, token, connectionName) {
 async function ensureStudioConnections(config, token) {
   const sourceConnection = await upsertStudioConnection(config, token, {
     name: config.goldengate.sourceConnectionName,
-    description: 'PeakGear demo NetSuite source database',
+    description: 'Asterion Racing NetSuite source database',
     connector: 'DATABASE',
     role: 'SOURCE',
     properties: {
@@ -973,7 +973,7 @@ async function ensureStudioConnections(config, token) {
 
   const deploymentConnection = await upsertStudioConnection(config, token, {
     name: config.goldengate.deploymentConnectionName,
-    description: 'PeakGear demo GoldenGate runtime connection',
+    description: 'GoldenGate runtime connection for Asterion Racing',
     connector: 'GOLDENGATE',
     role: 'BOTH',
     properties: {
@@ -998,7 +998,7 @@ async function ensureStudioConnections(config, token) {
   );
   const targetConnection = await upsertStudioConnection(config, token, {
     name: config.goldengate.targetConnectionName,
-    description: 'PeakGear demo Autonomous Database Bronze target schema',
+    description: 'Asterion Racing Bronze target schema in Autonomous Database',
     connector: 'DATABASE',
     role: 'TARGET',
     properties: {
@@ -1080,7 +1080,7 @@ async function ensureStudioPipeline(config, token, connections) {
     timeoutMs: 120000,
     body: {
       name: config.goldengate.pipelineName,
-      description: 'Replicate NetSuite customer changes into the PeakGear Bronze customer table',
+      description: 'Replicate NetSuite customer changes into the Asterion Bronze customer mirror',
       sourceId,
       targetId,
       steps: [
@@ -1217,7 +1217,7 @@ async function getGoldenGateStatus(config = getCdcConfig()) {
       configured: Boolean(isStudio && assets.configured),
       productName: config.goldengate.productName,
       detail: assets.configured
-        ? 'GoldenGate Studio Free has the PeakGear CDC connections and pipeline'
+        ? 'GoldenGate Studio Free has the CDC connections and pipeline for Asterion Racing'
         : 'GoldenGate Studio Free is reachable, but the CDC assets are still being provisioned',
       uiUrl: config.goldengate.uiUrl,
       credentials: {

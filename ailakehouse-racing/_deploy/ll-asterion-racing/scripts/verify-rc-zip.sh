@@ -306,9 +306,9 @@ reject_text "ingestion/ggsa/Dockerfile" "archive.apache.org/dist/spark"
 require_text "ingestion/demodata/bronze/product_master_raw.csv" "Databricks,BRZ-PROD-20260520-01"
 reject_text "ingestion/demodata/bronze/product_master_raw.csv" "NETSUITE,BRZ-PROD-20260520-01"
 require_text "ingestion/compose.yml" 'curl -fsS -u \"$${OGG_ADMIN}:$${OGG_ADMIN_PWD}\"'
-require_text "ingestion/compose.yml" 'services/$${OGG_DEPLOYMENT:-PeakGearCDC}/adminsrvr/v2/config/health'
+require_text "ingestion/compose.yml" 'services/$${OGG_DEPLOYMENT:-AsterionCDC}/adminsrvr/v2/config/health'
 require_text "ingestion/compose.yml" '"${GGSA_OSA_HTTPS_PORT:-8085}:${GGSA_OSA_HTTPS_PORT:-8085}"'
-reject_text "ingestion/compose.yml" 'curl -fsS http://127.0.0.1:8080/services/${GOLDENGATE_DEPLOYMENT:-PeakGearCDC}'
+reject_text "ingestion/compose.yml" 'curl -fsS http://127.0.0.1:8080/services/${GOLDENGATE_DEPLOYMENT:-AsterionCDC}'
 require_text "ingestion/cdc/goldengate-runtime/ensure-pmsrvr.sh" '-u "${admin}:${password}"'
 require_text "ingestion/cdc/goldengate-runtime/start-goldengate-runtime.sh" "-name '*-config.dat' -delete"
 require_text "ingestion/cdc/goldengate-runtime/start-goldengate-runtime.sh" '"${service_manager_run_dir}/session.dat"'

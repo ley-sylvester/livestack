@@ -18,6 +18,17 @@ BASELINE_TABLES = {
     'PRODUCT_MANUALS_SOURCE',
     'PRODUCT_VECTOR_STORE',
 }
+STALE_TABLES = {
+    'ADB_CHAT_PROMPTS', 'ASK_ORACLE_AUTO_VISUAL_LOG', 'DBTOOLS$EXECUTION_HISTORY',
+    'MY_VECTOR_TABLE', 'MY_VECTOR_TABLE_V2', 'PIN_CONVERSATIONS',
+    '_SHARE_198V1_TRACK_200_V_INVENTORY_SHARE',
+}
+RETIRED_TABLES = {
+    'CLOUD_INGEST_LOG$', 'CONVERSATION_TIME', 'PIPELINE$27$417_STATUS',
+    'PIPELINE$30$497_STATUS', 'NATE_STORM_PATH', 'STORE_STORM_50KM', 'FACT_PROCUREMENT_ALL',
+    'AILHEMPLOYEE', 'CUSTOMEREXTENSION', 'CUSTOMER_SEGMENT', 'DIM_TIME', 'REPLACE_TXN_ID', 'STORE_GEO',
+}
+RETIRED_FILE_STEMS = {name.rstrip('$').replace('$', '_') for name in RETIRED_TABLES}
 
 
 def extract_generate_function(script):
@@ -105,7 +116,7 @@ class AdbDataProfileTests(unittest.TestCase):
                 timeout=10,
             )
             files = {}
-            for name in ('warehouse_create.sql', 'warehouse_load.sql', 'warehouse_check.sql'):
+            for name in ('warehouse_drop.sql', 'warehouse_create.sql', 'warehouse_load.sql', 'warehouse_check.sql'):
                 path = Path(tmp) / name
                 if path.exists():
                     files[name] = path.read_text()
@@ -128,11 +139,28 @@ class AdbDataProfileTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         create_tables, load_tables, checks = parse_generated_from_text(files)
         all_tables = set(manifest_tables())
+        drop_targets = set(re.findall(r'^DROP TABLE "([^"]+)" PURGE;$',
+                                      files['warehouse_drop.sql'], re.MULTILINE))
+        self.assertEqual(drop_targets, all_tables | STALE_TABLES)
+        self.assertTrue(drop_targets.isdisjoint(RETIRED_TABLES | RETIRED_FILE_STEMS))
+        self.assertEqual(len(all_tables), 17)
+        self.assertIn('FACT_PROCUREMENT', all_tables)
         self.assertEqual(create_tables, all_tables)
         self.assertEqual(load_tables, expected_loads)
         self.assertEqual(set(checks), expected_loads)
         rows = manifest_tables()
         self.assertEqual(checks, {table: rows[table] for table in expected_loads})
+
+    def test_manifest_matches_shipped_csv_inventory(self):
+        gold = ROOT / 'ingestion/gold-data'
+        entries = json.loads((gold / '_export_manifest.json').read_text())['tables']
+        shipped = {p.name for p in gold.glob('*.csv')}
+        active = [entry for entry in entries if entry['table_name'] not in STALE_TABLES]
+        self.assertEqual(len(entries), 24)
+        self.assertEqual(len(shipped), 17)
+        self.assertEqual({entry['csv_file'] for entry in active}, shipped)
+        self.assertTrue(shipped.isdisjoint({stem + '.csv' for stem in RETIRED_FILE_STEMS}))
+        self.assertTrue(RETIRED_TABLES.isdisjoint(entry['table_name'] for entry in entries))
 
     def test_demo_profile_creates_all_schemas_and_loads_baseline_for_both_scripts(self):
         for script in SCRIPTS:

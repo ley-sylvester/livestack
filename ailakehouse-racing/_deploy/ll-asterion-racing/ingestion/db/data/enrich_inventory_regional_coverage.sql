@@ -12,7 +12,7 @@
 SET SERVEROUTPUT ON
 SET DEFINE OFF
 
-PROMPT Enriching PeakGear regional inventory coverage...
+PROMPT Enriching Asterion regional inventory coverage...
 
 DECLARE
     v_merged NUMBER := 0;

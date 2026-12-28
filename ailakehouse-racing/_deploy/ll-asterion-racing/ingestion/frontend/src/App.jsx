@@ -881,7 +881,7 @@ export default function App() {
               </main>
             </div>
 
-            <RightOraclePanel />
+            {activePage !== 'gen2-dashboard' && activePage !== 'lakehouse' && <RightOraclePanel />}
           </div>
         </OraclePanelProvider>
       </UserProvider>

@@ -1,5 +1,5 @@
 [Unit]
-Description=Report and retry PeakGear demo setup
+Description=Report and retry Asterion Racing workshop setup
 After=network-online.target
 
 [Service]

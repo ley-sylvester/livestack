@@ -1,243 +1,163 @@
-
-# Data Catalog and AI Table Explain
+# Data Catalog and Table AI Assist
 
 ## Introduction
 
-**Asterion Racing** engineers use race telemetry to investigate fuel-pump performance and evaluate engineering issues. **Catalog** helps engineers find and understand the data before using it for analysis.
+**Asterion Racing** uses fuel-pump telemetry to investigate race performance. **Oracle Data Studio Catalog** helps engineers find the curated measurements and understand what each row represents.
 
-In the Catalog stage of the **AI Lakehouse**, **Oracle Data Studio Catalog** provides a searchable inventory of database objects and their metadata.
-
-**AI Table Explain** uses **AI Assist** to help users understand table contents and create reusable data objects with additional business meaning.
-
-In this scene, you will explore curated fuel-pump telemetry and create a view that calculates how far the pump temperature is above or below its operating limit.
-
-*Asterion video placeholder: Data Catalog and AI Table Explain.*
+In the workshop navigation, this lab is called **Data Catalog and AI Table Explain**. The explanation comes from the **AI Assist** response in a **Table AI Assist** recipe. Use the same recipe to draft a view that calculates how far the pump temperature was above or below its operating limit. Then query the saved view to verify the lap-46 observation.
 
 Estimated Time: **15 minutes**
 
 ### Prerequisites
 
-**Important:** Complete **Transform Iceberg Data** before starting this exercise.
+Complete [Transform Iceberg Data](?lab=process-bronze-to-silver) and verify the observation in `PG.AIEL_PUMP_SOURCE`.
 
 ### Objectives
 
 In this scene, you will:
 
-- Find the Asterion fuel-pump telemetry table in Catalog.
-- Review the table structure and engineering measurements.
-- Ask AI Assist to explain the data in engineering terms.
-- Create a reusable view with a calculated temperature deviation.
-- Verify the temperature deviation for car `01` on lap `46`.
+- Find and inspect the curated fuel-pump table in Catalog.
+- Use AI Assist to draft a numeric temperature deviation.
+- Create `AIEL_PUMP_LAPS` and verify its owner and lap-46 result in SQL.
 
 ## Task 1: Open the Data Catalog demo
 
-![Asterion screenshot placeholder: Sidebar navigation showing Catalog and Data Catalog](images/task-1-open-data-catalog.png)
+![Catalog menu with Data Catalog](images/placeholder-asterion-catalog-navigation.png)
 
-Open the Data Catalog demo from the LiveStack sidebar:
-
-1. In the left sidebar, expand **Catalog**.
+1. In the Asterion Racing sidebar, expand **Catalog**.
 2. Select **Data Catalog**.
-3. Confirm that the page title is **Data Catalog**.
-4. Click **Open Data Studio**.
+3. Click **Open Data Studio** to open it in a new tab.
 
-![Asterion screenshot placeholder: Data Catalog page showing Open Data Studio and login information](images/task-1-open-data-studio.png)
-
-This is the Catalog stage of the AI Lakehouse. You will explore curated telemetry produced by the prepared Iceberg transformation and create a reusable view for engineering analysis.
+   ![Open Data Studio and masked login information](images/placeholder-asterion-data-studio-entry.png)
 
 ## Task 2: Open Catalog in Data Studio
 
-![Asterion screenshot placeholder: Data Studio navigation showing Catalog](images/task-2-open-data-studio-catalog.png)
+![Catalog in the Data Studio navigation](images/placeholder-asterion-data-studio.png)
 
-Open **Catalog** in **Oracle Data Studio**:
-
-1. If prompted, sign in with the `PG` username and password provided in the LiveStack page.
-2. In Data Studio, select **Catalog** from the left navigation.
-3. Confirm that the Catalog page opens.
-
-Data Studio Catalog provides a searchable list of database objects. You will use it to find the fuel-pump telemetry table, understand its contents, and create a reusable engineering view.
+1. If prompted, sign in with the `PG` credentials shown under **Login information**. If you are following the Foundation event path, use your assigned Oracle learner account.
+2. Confirm that Data Studio is open under the account you intend to use for the view.
+3. Select **Catalog** from the left navigation.
 
 ## Task 3: Find the AIEL_PUMP_SOURCE table
 
-![Asterion screenshot placeholder: Data Studio Catalog search results for AIEL_PUMP_SOURCE](images/task-3-search-pump-source-table.png)
-
-Find the **AIEL_PUMP_SOURCE** table in Catalog:
+![Catalog search result for AIEL_PUMP_SOURCE](images/placeholder-asterion-source-search.png)
 
 1. In the Catalog search field, enter:
 
-    ```text
-    AIEL_PUMP_SOURCE
-    ```
+   ```text
+   <copy>
+   AIEL_PUMP_SOURCE
+   </copy>
+   ```
 
-2. Press **Enter**.
-3. Confirm that `AIEL_PUMP_SOURCE` appears in the results.
-4. Confirm that the table is owned by `PG`.
-5. Select `AIEL_PUMP_SOURCE` to open the table details.
-
-Each row represents fuel-pump measurements associated with an engineering case, race car, and lap.
-
-The table contains measurements that support:
-
-- Fuel-pump temperature analysis.
-- Operating limit comparisons.
-- Fuel pressure and flow analysis.
-- Engineering investigations across recorded laps.
-
-**Note:** Car identifiers are stored as text. Use `01`, including the leading zero, when identifying the car in this exercise.
+2. Press **Enter** and locate the curated `AIEL_PUMP_SOURCE` table in schema `PG`.
+3. Select the table to open its details.
 
 ## Task 4: Review the table and launch AI Assist
 
-![Asterion screenshot placeholder: AIEL_PUMP_SOURCE table details showing AI Assist](images/task-4-open-pump-table-ai-assist.png)
+![Fuel-pump table details with AI Assist](images/placeholder-asterion-table-details.png)
 
-Review the `AIEL_PUMP_SOURCE` table and launch AI Assist:
-
-1. Review the table overview.
-2. Review the available detail tabs, such as **Columns**, **Preview**, **Data Definition**, **Lineage**, and **Impact**.
-3. Open **Columns** and locate the following fields:
-
-    | Column | Description |
-    | --- | --- |
-    | `CASE_ID` | Engineering investigation identifier |
-    | `CAR_ID` | Race car identifier |
-    | `LAP_NO` | Lap number |
-    | `PUMP_TEMP_C` | Fuel-pump temperature in degrees Celsius |
-    | `LIMIT_C` | Operating temperature limit in degrees Celsius |
-    | `PRESSURE_BAR` | Fuel pressure in bar |
-    | `FLOW_LPH` | Fuel flow in litres per hour |
-
-4. Open **Preview** and locate case `ASTERION-R1`, car `01`, lap `46`.
-
-![Asterion screenshot placeholder: Fuel-pump telemetry preview showing car 01 and lap 46](images/task-4-preview-pump-telemetry.png)
-
-5. Review the recorded temperature, operating limit, pressure, and flow.
-6. Click **AI Assist**.
+1. Open **Columns**. Locate the observation key (`CASE_ID`, `CAR_ID`, and `LAP_NO`) and the four measurement columns (`PUMP_TEMP_C`, `LIMIT_C`, `PRESSURE_BAR`, and `FLOW_LPH`).
+2. Open **Preview** and locate `ASTERION-R1`, car `01`, lap `46`. The car identifier is text and keeps its leading zero.
+3. Click **AI Assist**. If Table AI Assist is unavailable for your account, use the worksheet fallback in Task 6.
 
 ## Task 5: Review the Table AI Assist create-view workspace
 
-![Asterion screenshot placeholder: Table AI Assist showing AIEL_PUMP_SOURCE and Create View](images/task-5-review-table-ai-assist-view.png)
+![Table AI Assist source and view target](images/placeholder-asterion-view-workspace.png)
 
-Review the Table AI Assist create-view workspace:
+1. Confirm that **Source Table Name** is `AIEL_PUMP_SOURCE` and set **Target Type** to **Create View**.
+2. In **Target Name**, enter:
 
-1. Confirm that **Source Table Name** is `AIEL_PUMP_SOURCE`.
-2. Set **Target Type** to **Create View**.
-3. In **Target Name**, enter:
+   ```text
+   <copy>
+   AIEL_PUMP_LAPS
+   </copy>
+   ```
 
-    ```text
-    AIEL_PUMP_LAPS
-    ```
+3. Open **Add Step** and select **Add or replace column**.
+4. Enter the prompt and click **Ask AI**:
 
-4. Review **Add Step**.
-5. Click **Add or replace column**.
-6. Enter the following prompt in AI Assist:
+   ```text
+   <copy>
+   Explain what one row represents in AIEL_PUMP_SOURCE.
+   Keep every source row and all seven source columns.
+   Add a numeric column named DELTA_C that subtracts LIMIT_C from PUMP_TEMP_C.
+   Show the SQL for review.
+   </copy>
+   ```
 
-    ```text
-    Explain what one row represents in this table.
-    Keep every source row and column.
-    Add a numeric column named DELTA_C that subtracts
-    LIMIT_C from PUMP_TEMP_C.
-    Show the SQL for review.
-    ```
+   ![AI Assist prompt for the fuel-pump readings](images/placeholder-asterion-ai-prompt.png)
 
-7. Click **Ask AI**.
+5. Compare the AI explanation with the table details. Select **New Column** and confirm that the generated expression is equivalent to `PUMP_TEMP_C - LIMIT_C`. If the name field needs to be filled in, enter:
 
-![Asterion screenshot placeholder: AI Assist prompt and generated SQL for temperature deviation](images/task-5-ask-ai.png)
+   ```text
+   <copy>
+   DELTA_C
+   </copy>
+   ```
 
-8. Review the generated SQL and confirm that the calculation is equivalent to:
+6. Confirm that the draft keeps all seven source columns and every source row. Save the reviewed step. If the draft cannot be used, continue with the worksheet fallback in Task 6.
 
-    ```sql
-    PUMP_TEMP_C - LIMIT_C
-    ```
-
-9. Confirm that the new column is named `DELTA_C`.
-
-![Asterion screenshot placeholder: Table AI Assist showing the DELTA_C derived column](images/task-5-delta-c.png)
-
-The `DELTA_C` column represents the difference between the recorded pump temperature and its operating limit.
-
-- A positive value indicates that the temperature exceeds the operating limit.
-- A zero value indicates that the temperature equals the operating limit.
-- A negative value indicates that the temperature is below the operating limit.
-
-**Note:** Keep all source rows and columns in the view. Do not filter the view to a particular car or lap.
-
-The source table remains unchanged. The new view provides a reusable calculation for engineering analysis.
+   ![DELTA_C expression in the new-column step](images/placeholder-asterion-delta-c.png)
 
 ## Task 6: Create and verify the fuel-pump lap view
 
-Create and verify the `AIEL_PUMP_LAPS` view:
+1. If the AI Assist recipe is ready, save it, click **Create View**, and confirm. After the creation succeeds, open the worksheet to verify the view. If you already created the view in this reservation, verify the existing view.
+2. From the Database Actions menu, open **Development → SQL** under the same account.
 
-1. Click **Save** to save the view configuration.
-2. Click **Create View**, then confirm with **Yes**.
+   ![Database Actions SQL worksheet](images/placeholder-asterion-sql.png)
 
-![Asterion screenshot placeholder: Table AI Assist showing the Create View action](images/task-6-create-pump-laps-view.png)
+3. **Worksheet fallback only:** If AI Assist was unavailable, produced only a preview, or did not create the view, run the following definition in the worksheet. A separately assigned Foundation account needs `CREATE VIEW` and direct read access to `PG.AIEL_PUMP_SOURCE`.
 
-3. Open the SQL worksheet using the same database account.
+   ```sql
+   <copy>
+   CREATE VIEW AIEL_PUMP_LAPS AS
+   SELECT p.*, p.PUMP_TEMP_C - p.LIMIT_C AS DELTA_C
+   FROM PG.AIEL_PUMP_SOURCE p;
+   </copy>
+   ```
 
-![Asterion screenshot placeholder: Data Studio SQL worksheet](images/task-6-open-sql-worksheet.png)
+4. Run this query and confirm the actual owner and view name. It looks for views owned by the signed-in account.
 
-**Note:** If AI Assist cannot create the view, use the SQL worksheet to create it:
+   ```sql
+   <copy>
+   SELECT USER AS VIEW_OWNER, VIEW_NAME
+   FROM USER_VIEWS
+   WHERE VIEW_NAME = 'AIEL_PUMP_LAPS';
+   </copy>
+   ```
 
-```sql
-CREATE OR REPLACE VIEW AIEL_PUMP_LAPS AS
-SELECT p.*,
-       p.PUMP_TEMP_C - p.LIMIT_C AS DELTA_C
-FROM PG.AIEL_PUMP_SOURCE p;
-```
+5. Run this query to verify the engineering observation in the saved view.
 
-4. Run the following query to verify the view:
+   ```sql
+   <copy>
+   SELECT CASE_ID, CAR_ID, LAP_NO, PUMP_TEMP_C, LIMIT_C,
+          PRESSURE_BAR, FLOW_LPH, DELTA_C
+   FROM AIEL_PUMP_LAPS
+   WHERE CASE_ID = 'ASTERION-R1'
+     AND CAR_ID = '01'
+     AND LAP_NO = 46;
+   </copy>
+   ```
 
-    ```sql
-    SELECT CASE_ID,
-           CAR_ID,
-           LAP_NO,
-           PUMP_TEMP_C,
-           LIMIT_C,
-           DELTA_C,
-           PRESSURE_BAR,
-           FLOW_LPH
-    FROM AIEL_PUMP_LAPS
-    WHERE CASE_ID = 'ASTERION-R1'
-      AND CAR_ID = '01'
-      AND LAP_NO = 46;
-    ```
+6. For the lap-46 row, confirm car `01`, **138 °C** against a **125 °C** limit, **3.2 bar** pressure, **74 L/h** flow, and **`DELTA_C = 13`**. The SQL result establishes the recorded temperature exceedance. The mechanical cause remains open.
 
-5. Confirm that the result contains the following measurements:
+   ![Verified lap-46 result with DELTA_C of 13](images/placeholder-asterion-lap-result.png)
 
-    | Measurement | Expected result |
-    | --- | --- |
-    | Case ID | ASTERION-R1 |
-    | Car ID | 01 |
-    | Lap | 46 |
-    | Pump temperature | 138 °C |
-    | Operating limit | 125 °C |
-    | Temperature deviation | +13 °C |
-    | Pressure | 3.2 bar |
-    | Flow | 74 L/h |
+7. Return to **Catalog**, search using the target name from Task 5, and confirm that the view appears under the verified owner.
 
-![Asterion screenshot placeholder: SQL query results showing the verified lap-46 measurements and DELTA_C](images/task-6-verify-pump-laps-view.png)
+   ![Catalog result for AIEL_PUMP_LAPS and its owner](images/placeholder-asterion-catalog-pump-laps-view.png)
 
-The fuel-pump temperature exceeded its operating limit by 13 °C on lap 46.
+### Foundation F2 handoff
 
-This establishes the temperature deviation recorded in the telemetry. It does not establish the mechanical root cause.
-
-6. Return to Catalog and search for `AIEL_PUMP_LAPS`.
-7. Confirm that the new view is available.
-
-![Asterion screenshot placeholder: Data Studio Catalog showing the AIEL_PUMP_LAPS view](images/task-6-catalog-pump-laps-view.png)
-
-**Important:** Retain the `AIEL_PUMP_LAPS` view. If you are following the Foundation learning path, this view is required for Foundation F2.
+If you are following the [Foundation Event Path](?lab=foundation-path), keep the view in the same reservation. Save the verified owner and view name as `foundation.schema` and `foundation.view` in your private checkpoint, then reopen it to confirm both values. Keep the reservation’s assigned AIDP external catalog reference with the handoff so F2 can locate the view through its Oracle reader. The F2 session records that catalog as `foundation.external_catalog`.
 
 ## Conclusion: Business Outcome
 
-The Data Catalog scene shows how Asterion Racing can turn curated engineering telemetry into a reusable data product.
-
-Engineers can discover fuel-pump measurements, understand the table structure, and use AI Assist to create a view that consistently calculates temperature deviation without modifying the source data.
-
-The resulting `AIEL_PUMP_LAPS` view provides a common foundation for engineering investigations, lap comparisons, dashboards, and subsequent analysis.
-
-For Asterion, this ensures that engineers reviewing a temperature excursion use the same underlying measurements and calculation.
+Asterion Racing can use `AIEL_PUMP_LAPS` to apply a consistent temperature comparison across observations. The verified database result shows that car `01` ran **13 °C above the operating limit** on lap `46`.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

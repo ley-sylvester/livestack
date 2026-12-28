@@ -1,4 +1,4 @@
-# Deploying PeakGear Lakehouse in Your OCI Tenancy
+# Deploying the Asterion Racing AI Lakehouse in Your OCI Tenancy
 
 This guide builds the Gen2 PeakGear custom image on Oracle Linux 9, then
 provisions instances from that image. The build VM needs registry and package
@@ -34,14 +34,14 @@ Use your corporate or VPN CIDR instead of `0.0.0.0/0` wherever possible.
 | Protocol | Port | Source | Purpose |
 | --- | ---: | --- | --- |
 | TCP | 22 | Administrator IP/CIDR | SSH administration and file copy |
-| TCP | 8505 | Workshop-user IP/CIDR | PeakGear web application |
+| TCP | 8505 | Workshop-user IP/CIDR | Asterion Racing web application |
 | TCP | 8085 | Workshop-user IP/CIDR | Oracle Stream Analytics (OSA) UI |
 | TCP | 8501 | Workshop-user IP/CIDR | GoldenGate Studio / CDC UI |
 
 ### Optional public ingress
 
 Open these only for a specific external integration or administrator use. They
-are not required for normal PeakGear web-app usage.
+are not required for normal use of the Asterion Racing web application.
 
 | Protocol | Port(s) | Purpose |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ podman logs -f ingestion_app_1
 
 ## 6. Smoke test
 
-1. Open `http://<VM_PUBLIC_IP>:8505` and verify that the PeakGear web app
+1. Open `http://<VM_PUBLIC_IP>:8505` and verify that the Asterion Racing web app
    loads.
 2. Verify the application API:
 

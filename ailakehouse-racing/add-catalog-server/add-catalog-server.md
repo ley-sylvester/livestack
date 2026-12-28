@@ -2,13 +2,9 @@
 
 ## Introduction
 
-**Asterion Racing** stores engineering and operational data in the **AI Lakehouse**. A shared catalog allows compatible data tools to discover and work with the same Iceberg tables.
+**Asterion Racing** uses an Apache Iceberg REST catalog to publish the namespaces and tables in its **AI Lakehouse**. Compatible data engines use the catalog to find a table and load its metadata, which describes the schema, snapshots, and how to find the underlying data files in **OCI Object Storage**. The engines read those files when they query the table.
 
-**Apache Iceberg** is an open table format for analytical data stored in object storage. It manages table metadata separately from the data files and supports transactional updates, schema evolution, partition evolution, and table snapshots.
-
-An Apache Iceberg catalog provides a common way for data tools to discover table metadata without independently managing the underlying storage locations.
-
-In this scene, you will use **Oracle Data Transforms** to review a prepared Iceberg REST catalog connection and explore the metadata for Asterion's race telemetry table.
+In this scene, you will review and test a prepared catalog connection in **Oracle Data Transforms**, then use the REST catalog to find the Bronze race telemetry table and inspect its schema.
 
 Estimated Time: **10 minutes**
 
@@ -16,154 +12,94 @@ Estimated Time: **10 minutes**
 
 In this scene, you will:
 
-- Review a prepared Apache Iceberg catalog connection.
-- Understand the REST catalog connection settings.
-- Discover available Iceberg namespaces and tables.
-- Inspect the metadata and schema of a race telemetry table.
-- See how a shared catalog supports data interoperability.
+- Review and test the prepared `pg-iceberg` connection.
+- List the catalog namespaces and Bronze tables.
+- Inspect the schema and snapshot metadata for `bronze.telemetry`.
 
 ## Task 1: Open the Iceberg catalog workflow
 
-![Asterion screenshot placeholder: Sidebar navigation showing Process and Load Data to Iceberg Catalog Server](images/task-1-open-iceberg-catalog.png)
+![Process menu with Load Data to Iceberg Catalog Server](images/task-1-open-iceberg-catalog.png)
 
-Open the Iceberg catalog workflow:
-
-1. In the left sidebar, expand **Process**.
+1. In the Asterion Racing sidebar, expand **Process**.
 2. Select **Load Data to Iceberg Catalog Server**.
-3. Confirm that the page title is **Load Data to Iceberg Catalog Server**.
-
-![Asterion screenshot placeholder: Iceberg workflow showing login information and Open Data Transforms](images/task-1-iceberg-catalog-page.png)
-
-Asterion provides a prepared Iceberg catalog connection that can be reused by Data Transforms.
-
-In this exercise, you will explore the connection and its catalog contents without publishing or modifying data.
+3. Confirm that the page displays **Load Data to Iceberg Catalog Server**.
 
 ## Task 2: Open and sign in to Data Transforms
 
-1. Review the **Login information** on the LiveStack page.
+![Login information and Open Data Transforms](images/task-1-iceberg-catalog-page.png)
+
+1. Locate **Login information**.
 2. Click **Open Data Transforms**.
-3. Sign in using the displayed `PG` username and password.
+3. Sign in with the displayed `PG` username and password.
 4. Click **Connect**.
 
-![Asterion screenshot placeholder: Oracle Data Transforms sign-in page](images/task-2-data-transforms-login.png)
+   ![Oracle Data Transforms sign-in page](images/task-2-data-transforms-login.png)
 
-## Task 3: Review the Apache Iceberg catalog connection
+## Task 3: Review the prepared Apache Iceberg connection
 
 1. From the Data Transforms home page, open **Connections**.
-2. Locate the prepared connection named `pg-iceberg`.
-3. Open the connection and review its configuration.
+2. Locate and open the prepared Apache Iceberg connection named `pg-iceberg`.
 
-![Asterion screenshot placeholder: Data Transforms Connections page showing pg-iceberg](images/task-3-iceberg-connection-list.png)
+   ![Data Transforms Connections list with pg-iceberg](images/task-3-iceberg-connection-list.png)
 
-Review the following connection settings:
+3. Confirm that the catalog provider is **Generic Rest Catalog**, the catalog name is `default`, and catalog authentication is **None**. The connection already has separate OCI Object Storage settings.
 
-| Data Transforms setting | Value |
-| --- | --- |
-| Connection Name | `pg-iceberg` |
-| Technology | Apache Iceberg |
-| Catalog provider | Generic Rest Catalog |
-| Catalog name | `default` |
-| REST URL | Configured Iceberg REST catalog URL |
-| Authentication | None |
-| Storage | OCI Object Storage |
-| OCI Region | Configured deployment region |
+   ![Prepared Iceberg REST catalog and storage settings](images/task-3-iceberg-connection-settings.png)
 
-![Asterion screenshot placeholder: Apache Iceberg REST catalog connection settings](images/task-3-iceberg-connection-settings.png)
+4. Copy the configured **REST URL** for Tasks 4 and 5.
+5. Click **Test Connection** and confirm that Data Transforms reports success. Leave the prepared settings in place.
 
-The REST URL identifies the catalog service. The storage settings provide access to the underlying Iceberg table files in OCI Object Storage.
-
-**Note:** Catalog authentication and object storage authentication are separate. The catalog connection is already configured with the required storage credentials.
-
-4. Record the REST URL for use in the next task.
-5. Click **Test Connection**.
-6. Confirm that Data Transforms reports a successful connection.
-
-![Asterion screenshot placeholder: Successful Apache Iceberg catalog connection test](images/task-3-test-iceberg-connection.png)
-
-Do not modify the prepared connection settings.
+   ![Successful pg-iceberg connection test](images/task-3-test-iceberg-connection.png)
 
 ## Task 4: Explore the Iceberg catalog contents
 
-The Iceberg REST catalog provides endpoints for discovering namespaces, tables, and table metadata.
+1. Open a new browser tab. Paste the **REST URL** from Task 3 into the address bar, remove any trailing slash, and append the path below. The configured base URL already includes `/iceberg`.
 
-### List the available namespaces
+   ```text
+   <copy>
+   /v1/namespaces
+   </copy>
+   ```
 
-1. Open a new browser tab.
-2. Append the following path to the REST URL recorded in Task 3:
+2. Open the resulting URL and confirm that the JSON response includes the `bronze` namespace.
 
-    ```text
-    /v1/namespaces
-    ```
+   ![Iceberg namespace response with bronze](images/task-4-list-namespaces.png)
 
-3. Open the resulting URL.
-4. Confirm that the response includes the `bronze` namespace.
+3. Start with the same **REST URL** from Task 3 and append the following path.
 
-![Asterion screenshot placeholder: Iceberg REST catalog namespace response](images/task-4-list-namespaces.png)
+   ```text
+   <copy>
+   /v1/namespaces/bronze/tables
+   </copy>
+   ```
 
-### List the Bronze tables
+4. Open the resulting URL and locate `product_master_raw` and `telemetry` in the JSON response.
 
-1. Append the following path to the original REST URL:
-
-    ```text
-    /v1/namespaces/bronze/tables
-    ```
-
-2. Open the resulting URL.
-3. Locate the following tables in the response:
-
-    - `product_master_raw`
-    - `telemetry`
-
-![Asterion screenshot placeholder: Iceberg Bronze namespace showing component master and telemetry tables](images/task-4-list-bronze-tables.png)
-
-The Bronze namespace contains source-shaped datasets that can be discovered and used by compatible data tools.
-
-**Note:** The configured REST URL already includes the `/iceberg` path. Do not add it again when constructing the request URLs.
+   ![Bronze table list with product_master_raw and telemetry](images/task-4-list-bronze-tables.png)
 
 ## Task 5: Inspect the race telemetry table metadata
 
-Asterion's race telemetry dataset contains car identifiers, lap numbers, and fuel-pump measurements used in engineering analysis.
+1. Start with the **REST URL** from Task 3 and append the following path.
 
-1. Append the following path to the original REST URL:
+   ```text
+   <copy>
+   /v1/namespaces/bronze/tables/telemetry
+   </copy>
+   ```
 
-    ```text
-    /v1/namespaces/bronze/tables/telemetry
-    ```
+2. Open the resulting URL and locate the table schema. Confirm that it includes `case_id`, `car_id`, `lap_no`, `pump_temp_c`, `limit_c`, `pressure_bar`, and `flow_lph`.
+3. Locate the snapshot information. Each Iceberg snapshot represents the state of the table at a specific point in time. Individual telemetry measurements are read through a compatible data engine.
 
-2. Open the resulting URL.
-3. Review the metadata returned for the `bronze.telemetry` table.
-4. Locate the table schema and confirm that it contains the following fields:
+   ![Bronze telemetry metadata with the table schema](images/task-5-telemetry-table-metadata.png)
 
-    | Field | Description |
-    | --- | --- |
-    | `case_id` | Engineering investigation identifier |
-    | `car_id` | Race car identifier |
-    | `lap_no` | Lap number |
-    | `pump_temp_c` | Fuel-pump temperature in degrees Celsius |
-    | `limit_c` | Operating temperature limit in degrees Celsius |
-    | `pressure_bar` | Fuel pressure in bar |
-    | `flow_lph` | Fuel flow in liters per hour |
-
-![Asterion screenshot placeholder: Iceberg telemetry table metadata showing the table schema](images/task-5-telemetry-table-metadata.png)
-
-5. Review the available table metadata, including the table identifier, schema, and snapshot information.
-
-The metadata describes the structure and state of the Iceberg table. Reading the metadata does not retrieve individual telemetry measurements.
-
-**Note:** Catalog responses may contain storage configuration or temporary credentials. Do not copy or share the complete metadata response.
+Catalog responses can contain temporary credentials, access tokens, or sensitive storage configuration. Keep the full response private. When capturing screenshots for this lab, mask credentials, access tokens, and sensitive storage configuration before saving or sharing the images.
 
 ## Conclusion: Business Outcome
 
-The Apache Iceberg catalog gives Asterion Racing a shared way to discover engineering and operational datasets stored in the AI Lakehouse.
-
-Oracle Data Transforms can use the REST catalog to discover Iceberg tables and access their underlying data through the configured storage connection.
-
-For Asterion, this makes datasets such as component master records and race telemetry discoverable across compatible data tools without requiring each tool to maintain separate table definitions.
-
-The same catalog can support subsequent transformation, publication, and engineering analysis workflows.
+Asterion Racing can use one Iceberg catalog to discover component and telemetry tables across compatible tools. Data Transforms can reuse the prepared connection when a later exercise reads or publishes Iceberg data.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

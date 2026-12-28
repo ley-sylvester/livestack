@@ -7,7 +7,7 @@
  */
 
 SET SERVEROUTPUT ON
-PROMPT Creating PeakGear Bronze streaming tables...
+PROMPT Creating Asterion Bronze streaming tables...
 
 DECLARE
     PROCEDURE run_ddl(p_sql VARCHAR2, p_label VARCHAR2) IS
@@ -62,4 +62,4 @@ BEGIN
 END;
 /
 
-PROMPT PeakGear Bronze streaming table DDL complete.
+PROMPT Asterion Bronze streaming table DDL complete.

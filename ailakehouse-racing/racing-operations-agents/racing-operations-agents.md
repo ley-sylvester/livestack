@@ -1,207 +1,102 @@
-
 # Racing Operations Agents
 
 ## Introduction
 
-**Asterion Racing** engineers have reviewed the available engineering evidence and compared the prepared cooling-design simulations.
-
-Once a design recommendation has been established, procurement and assembly teams need to identify the required component and the physical checks associated with that design.
-
-**Oracle Select AI Agent** in the **Oracle AI Database** enables agents to use registered tools to retrieve information from prepared lakehouse data.
-
-The **Engineering Sourcing Assistant** uses a registered engineering requirements tool to retrieve the required component, inspection activities, and supporting test-plan reference.
-
-In this scene, you will submit a sourcing question, review the agent's response, and inspect the recorded tool execution behind its recommendation.
-
-*Asterion video placeholder: Racing Operations Agents.*
+Asterion Racing needs to turn a cooling-design recommendation into a sourcing brief. In this lab, you will use Oracle Select AI Agent to retrieve Design B’s required part, inspections, and test plan, then check the recorded tool evidence and source documents.
 
 Estimated Time: **10 minutes**
 
-### Prerequisites
-
-**Important:** Complete [Ask Your Data](?lab=ask-your-data) and establish your engineering design recommendation before starting this exercise.
-
 ### Objectives
 
-In this scene, you will:
-
-- Review the Oracle Select AI Agent runtime.
-- Submit an engineering sourcing question.
-- Identify the required component and inspection activities.
-- Inspect the recorded tool input and output.
-- Verify engineering requirements against their source documents.
-- Distinguish sourcing approval from final engineering release.
+- Submit a sourcing question to the prepared engineering agent.
+- Check the recorded tool input and output for your request.
+- Verify what sourcing approval permits and what human engineering release requires.
 
 ## Task 1: Open Racing Operations Agents
 
-![Asterion screenshot placeholder: Sidebar navigation showing Serve AI and Racing Operations Agents](images/task-1-open-racing-operations-agents.png)
+1. In the Asterion Racing sidebar, expand **Serve AI**.
+2. Select **Racing Operations Agents** and confirm that the page heading is **Engineering Sourcing Assistant**.
+3. Wait for the readiness check to finish. Confirm that **Service** shows **Oracle Select AI Agent**. Use the **Provider** and **Model** displayed in your reservation.
 
-Open **Racing Operations Agents**:
+   ![Engineering Sourcing Assistant under Serve AI](images/placeholder-asterion-task-1-1.png)
 
-1. In the left sidebar, expand **Serve AI**.
-2. Select **Racing Operations Agents**.
-3. Confirm that the page heading is **Engineering Sourcing Assistant**.
-4. Review the runtime information:
+The prepared `ENGINEERING_SOURCING_TEAM` runs `ENGINEERING_SOURCING_AGENT` and its `ENGINEERING_REQUIREMENTS_TASK` sequentially through `DBMS_CLOUD_AI_AGENT.RUN_TEAM`. The prepared `PG_RETAIL_AGENT_PROFILE` uses OCI GenAI and `xai.grok-4.3`.
 
-    - Provider
-    - Model
-    - Service
+If the sourcing team is unavailable, continue to Task 5 to check the source documents and record that the agent lookup could not be verified.
 
-5. Confirm that **Service** displays **Oracle Select AI Agent**.
+## Task 2: Review the sourcing question options
 
-![Asterion screenshot placeholder: Engineering Sourcing Assistant showing the ready Oracle Select AI Agent runtime](images/task-1-select-ai-agent-runtime.png)
+1. Use your recommendation from [Ask Your Data](?lab=ask-your-data), or review this comparison. `SIM-A` reaches 112% of the thermal limit and is ineligible. `SIM-B` reaches 96% and adds 0.4 kg. `SIM-C` reaches 94% and adds 1.1 kg. Recommend Design B because it meets the limit and adds 0.7 kg less than Design C.
+2. Expand **Suggested questions** and select **Sourcing brief** to populate **Request engineering requirements**.
 
-If the application displays **Checking Oracle Select AI Agent**, wait for the readiness check to complete.
-
-Have your recommended design and supporting simulation identifiers available before continuing.
-
-This page belongs to Serve AI because it uses an agent and registered database tools to retrieve engineering requirements from prepared lakehouse data.
-
-## Task 2: Review the sourcing task options
-
-![Asterion screenshot placeholder: Sourcing and inspection brief showing Procurement handoff and Inspection planning](images/task-2-review-sourcing-task-options.png)
-
-Review the available tasks under **Sourcing and inspection brief**:
-
-| Task | Purpose |
-| --- | --- |
-| Procurement handoff | Identify the specified component and inspection obligations |
-| Inspection planning | Prepare a receiving checklist with the required checks and test-plan references |
-
-1. Locate **Procurement handoff**.
-2. Click **Use task**.
-3. Review the prepared question in the **Request engineering requirements** field.
-4. Confirm that the design in the question matches your recommendation from the simulation comparison.
-
-The prepared tasks provide starting points for retrieving engineering requirements.
-
-You can also enter your own engineering sourcing question.
+   ![Suggested questions and engineering requirements field](images/placeholder-asterion-suggested-sourcing-questions.png)
 
 ## Task 3: Ask for the required component and checks
 
-Use the prepared question or enter the following request, replacing the bracketed text with your recommended design:
+1. In **Request engineering requirements**, enter the following prompt and click **Send**.
 
-```text
-For Design [design], identify the required part,
-each inspection required for a completed kit,
-and the test plan for each inspection.
-```
+   ```text
+   <copy>
+   For Design B, identify the required part, each inspection required for a completed kit, and the test plan for each inspection.
+   </copy>
+   ```
 
-![Asterion screenshot placeholder: Engineering sourcing question populated in the Request engineering requirements field](images/task-3-engineering-sourcing-question.png)
+   ![Design B sourcing question ready to send](images/placeholder-asterion-task-3-1.png)
 
-1. Click **Send**.
-2. Wait for the agent response.
-3. Confirm that the response identifies **Engineering Sourcing Team** and displays **SELECT AI AGENT**.
-4. Review **Agent recommendation**.
+2. Review the **Engineering Sourcing Team** response. The prose is generated by the agent. If **Requirements returned by the tool** appears, check for `BRACKET-B`, **Mounting inspection**, and **Leak test**, with `TP-B-01` cited for both checks.
 
-![Asterion screenshot placeholder: Engineering Sourcing Team response showing the agent recommendation](images/task-3-agent-recommendation.png)
+   ![Sourcing response and numbered action link](images/placeholder-asterion-task-3-2.png)
 
-5. Record the component identifier, required inspections, and test-plan reference.
-6. Review **Required checks for sourcing**, if displayed.
-
-![Asterion screenshot placeholder: Required checks for sourcing table showing the recorded engineering requirements](images/task-3-required-sourcing-checks.png)
-
-The agent uses a registered engineering requirements tool to retrieve records associated with the requested design.
-
-For Design B, the expected requirements are:
-
-| Component | Required inspection | Test plan |
-| --- | --- | --- |
-| BRACKET-B | Leak test | TP-B-01 |
-| BRACKET-B | Mounting inspection | TP-B-01 |
-
-The wording of the agent's response may vary. Verify the requirements against the recorded tool output in the next task.
-
-**Note:** The agent retrieves requirements for the selected design. It does not independently perform the simulation comparison or authorize engineering release.
+The team looks up requirements for the design you specify. The simulation evidence supports your choice of design.
 
 ## Task 4: Review the recorded agent action
 
-Verify the tool execution associated with your question:
+1. Click **View recorded agent action #** on your response when the numbered link is available. The link opens the saved application audit record in **Recent Agent Actions**.
+2. Open **Recorded tool execution**. Find `ENGINEERING_REQUIREMENTS_TOOL` and check that **Recorded input** shows design `B` for the `p_design` parameter.
+3. In **Recorded output**, confirm that the lookup returned `BRACKET-B` and both required checks with `TP-B-01`. If **Read decoded result** appears, expand it to read the returned rows. Review the tool timestamps and team run state when shown.
 
-1. Locate **View recorded agent action #** below the agent response.
-2. Click the numbered action link.
+   ![Recorded requirements tool input and output](images/placeholder-asterion-task-4-1.png)
 
-![Asterion screenshot placeholder: Agent response showing the link to its recorded action](images/task-4-view-recorded-agent-action.png)
+The tool calls `PG.GET_ENGINEERING_REQUIREMENTS` to read `PG.AIEL_REQUIREMENTS`. The application separately writes an audit record to `PG.AGENT_ACTIONS` with the question and any retrieved tool history. The lookup reads requirements without changing procurement or inspection records.
 
-3. Locate the selected action under **Recent Agent Actions**.
-4. Review **Recorded tool execution**.
-5. Confirm that the recorded tool is:
+The displayed history uses previews, so the input or output may be incomplete or truncated. If either is missing or unreadable, record what you could verify and continue to Task 5. Generated prose, a team status, or an action number alone cannot verify the tool call.
 
-    ```text
-    ENGINEERING_REQUIREMENTS_TOOL
-    ```
+## Task 5: Verify the sourcing approval and test plan
 
-6. Review **Recorded input** and confirm that it identifies the requested design.
-7. Review **Recorded output** and compare the returned component, inspection activities, and test-plan references with the agent response.
+1. Open **Serve Data → Engineering Evidence Search**. In **Search the engineering evidence**, enter the following and click **Search**.
 
-![Asterion screenshot placeholder: Recorded engineering requirements tool showing its input and output](images/task-4-recorded-tool-execution.png)
+   ```text
+   <copy>
+   What does SPEC-B say about EC-204 approval for sourcing Design B and its revised mounting bracket?
+   </copy>
+   ```
 
-8. Review the available execution timestamps and team execution state.
+2. Check that the result identifies `SPEC-B.pdf`, then click **View Source Document ↗**. Confirm that `EC-204` approves Design B for sourcing and that Design B requires the revised bracket.
 
-The recorded tool execution provides evidence of the database lookup behind the agent's response.
+   ![SPEC-B PDF showing EC-204 sourcing approval](images/placeholder-asterion-spec-b-sourcing-approval.png)
 
-**Important:** A generated answer, a SELECT AI AGENT indicator, or an application action number alone does not establish that the expected tool executed.
+3. Use the `TP-B-01` PDF from [Engineering Requirements Network](?lab=engineering-requirements-network), Task 5, if you already opened it. Otherwise, enter the following in **Search the engineering evidence** and click **Search**. Confirm that the result identifies `TP-B-01.pdf`, then select **View Source Document ↗**.
 
-If the recorded action or tool execution details are unavailable, the tool execution cannot be independently verified from the application.
+   ```text
+   <copy>
+   What mounting inspection and leak test are required for a completed Design B kit?
+   </copy>
+   ```
 
-A completed agent action indicates completion of the agent interaction. It does not indicate that procurement or physical inspection has been completed.
-
-## Task 5: Verify the engineering requirements
-
-Compare the retrieved requirements with the original engineering documents.
-
-1. In the left sidebar, expand **Serve Data**.
-2. Select **Engineering Evidence Search**.
-3. Enter the following question:
-
-    ```text
-    What does SPEC-B say about engineering approval
-    for Design B sourcing?
-    ```
-
-4. Click **Search**.
-5. Confirm that the returned source is `SPEC-B.pdf`.
-6. Click **View Source Document ↗**.
-
-![Asterion screenshot placeholder: SPEC-B source document showing the engineering sourcing approval](images/task-5-verify-sourcing-approval.png)
-
-7. Review engineering approval `EC-204` and identify what the approval permits.
-8. Return to **Engineering Evidence Search**.
-9. Enter the following question:
-
-    ```text
-    What inspections does TP-B-01 require
-    for each completed Design B kit?
-    ```
-
-10. Click **Search**.
-11. Confirm that the returned source is `TP-B-01.pdf`.
-12. Click **View Source Document ↗**.
-
-![Asterion screenshot placeholder: TP-B-01 source document showing the required physical inspections](images/task-5-verify-test-plan.png)
-
-13. Compare the test-plan requirements with the agent's recorded tool output.
-
-If a different document is returned, refine the question and verify the source before continuing.
-
-Engineering approval `EC-204` authorizes Design B for sourcing. Each completed kit still requires the physical checks documented in `TP-B-01`.
-
-**Important:** The agent identifies the required component and inspection activities. It does not perform the physical inspections or certify their results.
-
-Final engineering release requires actual inspection evidence and human engineering approval.
+4. Confirm that each completed Design B kit requires a mounting inspection and a leak test. Compare the plan with the tool output if you verified the call in Task 4.
 
 ## Conclusion: Business Outcome
 
-Racing Operations Agents shows how Asterion Racing can use Oracle Select AI Agent and registered database tools to retrieve engineering requirements from prepared lakehouse data.
+The simulations support recommending Design B. `EC-204` authorizes sourcing. Purchasing the part and carrying out the checks are separate activities. Human engineering release requires accepted inspection results for the completed kit.
 
-The Engineering Sourcing Assistant connects a selected design with its required component, inspection activities, and test-plan reference.
+## Foundation F1 handoff (Optional)
 
-Recorded tool execution allows engineers to inspect the input and output behind the agent's response. Original engineering documents provide independent verification of the requirements.
+If you are following the [Foundation Event Path](?lab=foundation-path), retain the recommendation, simulation IDs, and sourcing evidence. Follow the handoff instructions in [Data Catalog and Table AI Assist](?lab=data-catalog) to save the verified owner and name of `AIEL_PUMP_LAPS` and retain the assigned external catalog reference in the same reservation.
 
-For Asterion, this supports a traceable handoff between engineering, procurement, and assembly while preserving the human responsibility for final engineering release.
+This exercise uses the prepared F1 Select AI Agent. F2 builds and deploys a separate AIDP agent. F3 extends that F2 agent to check recorded inspection outcomes.
 
 ## Acknowledgements
 
-- **Author** - Ley Sylvester December 2026
-- **Contributor** - Kevin Lazarz
+- **Author** - Ley Sylvester
+- **Contributor** - Kevin Lazarz, Anthony Marino
 - **Last Updated By/Date** - Ley Sylvester December 2026

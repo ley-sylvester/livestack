@@ -4,7 +4,7 @@ After [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-sil
 
 ## Inspect the table and draft the view
 
-1. In Asterion Racing, open **Catalog → Data Catalog → Open Data Studio**. Sign in with the displayed `PG` credentials, or use your assigned Oracle learner account if you are following the Foundation event path.
+1. In Asterion Racing, open **Catalog → Data Catalog → Open Data Studio**. Sign in with the displayed `PG` credentials.
 2. In Data Studio, open **Catalog** and search for `AIEL_PUMP_SOURCE` in schema `PG`. Review **Columns** and preview `ASTERION-R1`, car `01`, lap `46`.
 3. Open **AI Assist**, select **Create View**, and enter `AIEL_PUMP_LAPS` as **Target Name**. Open **Add Step → Add or replace column**, enter the prompt, and click **Ask AI**.
 
@@ -19,7 +19,7 @@ After [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-sil
 
 ## Verify the saved view
 
-1. Open **Development → SQL** under the same account. If AI Assist created the view, continue to the ownership query. Use the definition below only if AI Assist was unavailable, produced only a preview, or did not create the view. A separately assigned learner account needs `CREATE VIEW` and direct read access to `PG.AIEL_PUMP_SOURCE`.
+1. Open **Development → SQL** under the same account. If AI Assist created the view, continue to the ownership query. Use the definition below only if AI Assist was unavailable, produced only a preview, or did not create the view.
 
    ```sql
    CREATE VIEW AIEL_PUMP_LAPS AS
@@ -47,10 +47,6 @@ After [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-sil
    ```
 
 4. Confirm that the view belongs to your signed-in account. For car `01` on lap `46`, the result should show **138 °C** against a **125 °C** limit, **3.2 bar** pressure, **74 L/h** flow, and **`DELTA_C = 13`**. Return to Catalog and confirm the view appears under the verified owner.
-
-## Foundation F2 handoff
-
-For Foundation F2 only, keep the view in the same reservation and save its verified owner and name as `foundation.schema` and `foundation.view` in your private checkpoint. Reopen the checkpoint to confirm the values. Keep the reservation’s assigned AIDP external catalog reference with the handoff so F2 can locate the view through its Oracle reader. F2 records that catalog as `foundation.external_catalog`.
 
 ## Acknowledgements
 

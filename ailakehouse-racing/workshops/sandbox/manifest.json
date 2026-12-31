@@ -6,11 +6,15 @@
       "filename": "../../getstarted/getstarted.md"
     },
     {
+      "title": "Engineering Operations",
+      "filename": "../../operations-dashboard/operations-dashboard.md"
+    },
+    {
       "title": "Introduction",
       "filename": "../../introduction/introduction.md"
     },
     {
-      "title": "Foundation Event Path (75 Minutes)",
+      "title": "75 Minute Engineering Investigation Path",
       "filename": "../../foundation-path/foundation-path.md"
     },
     {
@@ -26,7 +30,7 @@
       "filename": "../../extended/extended.md"
     },
     {
-      "title": "Catalog: Data Catalog and AI Table Explain",
+      "title": "Catalog: Data Catalog and Table AI Assist",
       "filename": "../../data-catalog/data-catalog.md"
     },
     {
@@ -54,16 +58,20 @@
       "filename": "../../load-to-iceberg/load-to-iceberg.md"
     },
     {
-      "title": "Serve Data: Operations Dashboard",
-      "filename": "../../operations-dashboard/operations-dashboard.md"
+      "title": "Serve Data: Supply Operations Dashboard",
+      "filename": "../../supply-operations-dashboard/supply-operations-dashboard.md"
     },
     {
-      "title": "Serve Data: Cooling Design Catalog",
+      "title": "Serve Data: Engineering Component Catalog",
       "filename": "../../cooling-design-catalog/cooling-design-catalog.md"
     },
     {
-      "title": "Serve Data: Thermal Event Monitoring",
+      "title": "Serve Data: Engineering Evidence Search",
       "filename": "../../thermal-event-monitoring/thermal-event-monitoring.md"
+    },
+    {
+      "title": "Serve Data: Component Demand Sensing",
+      "filename": "../../component-demand-sensing/component-demand-sensing.md"
     },
     {
       "title": "Serve Data: Engineering Requirements Network",
@@ -74,11 +82,11 @@
       "filename": "../../kit-logistics-map/kit-logistics-map.md"
     },
     {
-      "title": "Serve Data: Kit Orders and Fulfillment Flow",
+      "title": "Serve Data: Kit Orders & Fulfillment Flow",
       "filename": "../../kit-orders-and-fulfillment/kit-orders-and-fulfillment.md"
     },
     {
-      "title": "Serve AI: Engineering Discovery",
+      "title": "Serve AI: Engineering Component Discovery",
       "filename": "../../engineering-discovery/engineering-discovery.md"
     },
     {
@@ -94,7 +102,7 @@
       "filename": "../../cooling-and-readiness-predictions/cooling-and-readiness-predictions.md"
     },
     {
-      "title": "LiveStack Administration: LiveStack Configuration",
+      "title": "LiveStack Admin: LiveStack Configuration",
       "filename": "../../livestack-configuration/livestack-configuration.md"
     },
     {

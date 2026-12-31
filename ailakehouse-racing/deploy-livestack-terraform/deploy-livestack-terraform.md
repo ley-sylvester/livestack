@@ -85,8 +85,6 @@ Confirm that you have:
 
 3. Open the application and follow [LiveStack Configuration](?lab=livestack-configuration) to verify the database connection and seeded data. Check each capability required by your deployment separately. Confirm that OSA can find its ADB connection, the prepared CDC configuration is present, and the applicable catalog and Data Transforms setup has completed. If the release uses the prepared Iceberg connection, verify `pg-iceberg`. Run an approved AI exercise to verify inference.
 
-If you are preparing a separate environment for the [Foundation Event Path](?lab=foundation-path), rehearse the lap-46 view with the intended learner account and verify the schema, view name, and external catalog reference for the handoff.
-
 ## Task 5: Diagnose a failed bootstrap
 
 1. Review the failed Resource Manager phase and inspect the relevant journal privately from the authorized host session.

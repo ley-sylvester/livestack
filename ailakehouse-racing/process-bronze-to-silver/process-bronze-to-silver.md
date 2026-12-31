@@ -18,61 +18,62 @@ In this scene, you will:
 
 ## Task 1: Open and sign in to Data Transforms
 
-![Process menu and Open Data Transforms on the Asterion Racing page](images/placeholder-asterion-task-1-navigation-and-entry.png)
-
 1. In the Asterion Racing sidebar, expand **Process** and select **Transform Iceberg Data**.
+
+   ![Process menu and Open Data Transforms on the Asterion Racing page](images/asterion-task-1-navigation-and-entry.png)
+
 2. Click **Open Data Transforms**.
 3. Sign in with the `PG` username and password displayed under **Login information**, then click **Connect**.
 
-   ![Oracle Data Transforms sign-in page](images/placeholder-asterion-task-1-data-transforms-login.png)
+   ![Oracle Data Transforms sign-in page](images/asterion-task-1-data-transforms-login.png)
 
-4. Keep the Asterion Racing tab open so you can return to the exercise page.
+4. Keep the Asterion Racing tab open for the SQL worksheet link in Task 6.
 
 ## Task 2: Open the prepared telemetry workflow
 
-1. From the Data Transforms home page, open **Projects**.
-2. Open the `peakgear_medallion` project.
+1. From the Data Transforms home page, open **Projects**. Click on the `asterion_medallion` project.
 
-   ![Data Transforms Projects with peakgear_medallion](images/placeholder-asterion-task-2-1.png)
+   ![Data Transforms Projects with asterion_medallion](images/asterion-task-2-1.png)
 
-3. In the project resources, open **Workflows** and locate `DefaultFolder`.
-4. Open `wf_f1_pump_telemetry`.
+2. In the project resources, open **Workflows** and click on `wf_f1_pump_telemetry`.
 
-   ![Prepared telemetry workflow with its SQL step](images/placeholder-asterion-task-2-2.png)
+   ![Prepared telemetry workflow with its SQL step](images/asterion-task-2-2.png)
 
-## Task 3: Inspect the source and target
+## Task 3: Examine the telemetry transformation
 
-1. Open the SQL step **Load fuel-pump observation**.
-2. Confirm that the source is `PG.AIEL_TELEMETRY_ICEBERG`, the Oracle external table registered against `bronze.telemetry`.
-3. Confirm that the target is `PG.AIEL_PUMP_SOURCE`, a separate Oracle table for the curated observation.
+1. Select **Load fuel-pump observation** on the workflow canvas.
+2. Click the expand icon in the upper-right corner of the properties panel.
+3. Locate the **SQL** field and examine the `MERGE` statement.
 
-   ![Iceberg external source and curated Oracle target](images/placeholder-asterion-task-3-1.png)
+   ![SQL transformation showing the Bronze source, Silver target, and merge condition](images/asterion-task-3-1.png)
 
-## Task 4: Inspect the transformation
+   - `MERGE INTO PG.AIEL_PUMP_SOURCE` identifies the Silver target.
+   - `USING PG.AIEL_TELEMETRY_ICEBERG` identifies the Bronze Iceberg-backed source.
+   - The `ON` condition matches observations by `CASE_ID`, `CAR_ID`, and `LAP_NO`.
 
-1. In **Load fuel-pump observation**, locate the SQL `MERGE` condition.
-2. Confirm that it matches observations on `CASE_ID`, `CAR_ID`, and `LAP_NO`. A new key inserts a row. An existing key updates its measurements.
+4. Review the `WHEN MATCHED` and `WHEN NOT MATCHED` clauses. The workflow updates existing observations and inserts new ones while preserving the original telemetry measurements.
 
-   ![Merge condition using case, car, and lap](images/placeholder-asterion-task-4-1.png)
+5. Click the collapse icon in the upper-right corner to return to the workflow canvas.
 
-3. Confirm that the step carries `PUMP_TEMP_C`, `LIMIT_C`, `PRESSURE_BAR`, and `FLOW_LPH` from source to target. The supplied temperatures are already in Celsius and the workflow preserves them. The car identifier stays as text, including the leading zero in `01`.
-
-## Task 5: Run the prepared telemetry workflow
+## Task 4: Run the prepared telemetry workflow
 
 1. Return to `wf_f1_pump_telemetry` and click the workflow’s run control.
 
-   ![Prepared telemetry workflow ready to run](images/placeholder-asterion-task-5-1.png)
+   ![Prepared telemetry workflow ready to run](images/asterion-task-5-1.png)
 
 2. Open the resulting job from the **Job ID** link.
+
+   ![Job ID Link](images/asterion-task-5-2.png)
+
 3. Confirm that the workflow and the **Load fuel-pump observation** SQL step complete successfully. Verify the actual output in Task 6.
 
-   ![Completed telemetry workflow and SQL step](images/placeholder-asterion-task-5-3.png)
+   ![Completed telemetry workflow and SQL step](images/asterion-task-5-3.png)
 
-## Task 6: Verify the transformed output
+## Task 5: Verify the transformed output
 
 1. Return to the Asterion Racing tab and click **Open SQL worksheet to inspect AIEL_PUMP_SOURCE**. If prompted, sign in with the displayed `PG` credentials.
 
-   ![SQL worksheet for comparing Bronze and curated telemetry](images/placeholder-asterion-task-6-1.png)
+   ![SQL worksheet for comparing Bronze and curated telemetry](images/asterion-task-6-1.png)
 
 2. Run the query to compare the original and curated observations.
 
@@ -93,9 +94,9 @@ In this scene, you will:
 
 3. Confirm that the query returns one Bronze row and one curated row for `ASTERION-R1`, car `01`, lap `46`. Both should show **138 °C** pump temperature, a **125 °C** operating limit, **3.2 bar** pressure, and **74 L/h** flow.
 
-   ![Matching Bronze and curated measurements for car 01 on lap 46](images/placeholder-asterion-task-6-lap-46-comparison.png)
+   ![Matching Bronze and curated measurements for car 01 on lap 46](images/asterion-task-6-2.png)
 
-The pump ran **13 °C above its operating limit**. In [Data Catalog and AI Table Explain](?lab=data-catalog), you will use the curated observation to create a view that calculates this difference.
+The pump ran **13 °C above its operating limit**. In [Data Catalog and Table AI Assist](?lab=data-catalog), you will use the curated observation to create a view that calculates this difference.
 
 ## Conclusion: Business Outcome
 

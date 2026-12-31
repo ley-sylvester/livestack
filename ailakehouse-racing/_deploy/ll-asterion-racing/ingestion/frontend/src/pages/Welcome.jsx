@@ -177,7 +177,7 @@ const DEMO_TILE_ROUTES = {
     sectionId: 'serve-data',
     pageId: 'gen2-dashboard',
     expandGroup: 'serve-data',
-    enabledTitle: 'Open Operations Dashboard demo',
+    enabledTitle: 'Open Supply Operations Dashboard demo',
   },
   [GRAPH_ANALYTICS_LABEL]: {
     sectionId: 'serve-data',

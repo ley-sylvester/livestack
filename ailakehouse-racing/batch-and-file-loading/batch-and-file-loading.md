@@ -29,7 +29,6 @@ Open the **Batch & File Loading** demo:
 
 1. In the left sidebar, expand **Ingest**.
 2. Select **Batch & File Loading (Data Studio)**.
-3. Confirm that the page displays **Load Bronze data with Data Studio**.
 
 ## Task 2: Open Data Studio from the LiveStack page
 
@@ -38,7 +37,7 @@ Open the **Batch & File Loading** demo:
 Open **Data Studio** from the LiveStack page:
 
 1. Click **Open Data Studio**.
-2. Sign in to Database Actions with the displayed `PG` username and password.
+2. In the Asterion Racing tab, copy the `PG` password. In Database Actions, sign in as `PG` and paste the copied password.
 3. Keep the LiveStack tab open so you can copy the Object Storage URL in Task 4.
 
 ## Task 3: Choose Data Load in Database Actions

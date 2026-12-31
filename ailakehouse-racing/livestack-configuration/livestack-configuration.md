@@ -4,7 +4,7 @@
 
 Before starting an Asterion Racing exercise, check the reservation’s service connections and the data required for that exercise. Use **LiveStack Configuration** to review readiness and identify any setup that needs attention.
 
-> **Warning:** Do not use **Reset Lakehouse** or **Seed Lakehouse** during routine workshop exercises. Either control can drop and rebuild the existing `PG` schema, removing learner-created objects and audit records. A schema reset can invalidate saved Foundation checkpoint references even when the checkpoint files remain intact.
+> **Warning:** Do not use **Reset Lakehouse** or **Seed Lakehouse** during routine workshop exercises. Either control can drop and rebuild the existing `PG` schema, removing learner-created objects and audit records.
 
 Estimated Time: **5 minutes**
 
@@ -43,7 +43,7 @@ Use these indicators to identify setup issues. Verify end-to-end behavior in the
 
 ## Task 3: Review the optional full warehouse load
 
-1. Expand **Advanced maintenance** and locate **Optional Warehouse Data → Full data set**. Review the table and row counts. The prepared data supports the standard workshop, including the Foundation investigation.
+1. Expand **Advanced maintenance** and locate **Optional Warehouse Data → Full data set**. Review the table and row counts. The prepared data supports the standard workshop, including the engineering investigation.
 
    ![Optional Warehouse Data status and full-load control](images/placeholder-asterion-optional-warehouse-data.png)
 
@@ -56,8 +56,6 @@ Use these indicators to identify setup issues. Verify end-to-end behavior in the
 2. If you intend to replay the exchange, click **Clear history** and start again with the prompt in [Racing Operations Agents](?lab=racing-operations-agents). The next request starts a new conversation. Persisted agent action records remain available under **Recent Agent Actions**.
 
    ![Engineering Sourcing Assistant conversation and Clear history control](images/placeholder-asterion-task-4-1.png)
-
-If you are following the [Foundation Event Path](?lab=foundation-path), keep your view and its saved references in the same reservation.
 
 ## Conclusion: Business Outcome
 

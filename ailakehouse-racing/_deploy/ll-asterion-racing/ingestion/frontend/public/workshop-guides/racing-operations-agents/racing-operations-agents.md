@@ -50,14 +50,6 @@ The tool calls `PG.GET_ENGINEERING_REQUIREMENTS` to read `PG.AIEL_REQUIREMENTS`.
 
 The simulations support recommending Design B. `EC-204` authorizes sourcing. Procurement execution and physical inspection are separate activities. Human engineering release requires accepted inspection results for the completed kit.
 
-## Foundation F1 handoff (Optional)
-
-If you are following the **Foundation Event Path** in LiveLabs, use its checkpoint instructions and the [Data Catalog and Table AI Assist verification steps](../data-catalog/data-catalog.md). Confirm the actual owner and name of `AIEL_PUMP_LAPS` and verify the row for car `01`, lap `46`: 138 °C against a 125 °C limit, with `DELTA_C = 13`.
-
-Save the verified owner and view name as `foundation.schema` and `foundation.view` in the assigned private checkpoint, then reopen it to verify both fields. Keep credentials out of the checkpoint. Keep the same reservation and retain the assigned external catalog reference for F2.
-
-This exercise uses the prepared F1 Select AI Agent. F2 builds and deploys a separate AIDP agent. F3 extends that F2 flow to detect missing or failed inspection results.
-
 ## Acknowledgements
 
 - **Author** - Ley Sylvester

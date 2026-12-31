@@ -537,7 +537,33 @@ set -e
 
 WORK_DIR="${TEST_ROOT}/mock-demo"
 mkdir -p "${WORK_DIR}"
-DATA_TRANSFORMS_DEMO_PROJECT_NAME="peakgear"
+# The generator and both provisioning services run in separate processes.
+# Exercise the project-specific metadata assignment without invoking OCI.
+(
+  unset DATA_TRANSFORMS_DEMO_PROJECT_NAME DATA_TRANSFORMS_MEDALLION_PROJECT_NAME
+  ENV_FILES=("${TEST_ROOT}/host.env" "${TEST_ROOT}/ingestion.env")
+  (
+    oci_metadata_value() { [[ "$1" == data_transforms_demo_project_name ]] && printf 'metadata_project'; }
+    sed -n '/^export_metadata_or_default() {/,/^}/p; /^export_metadata_or_default "DATA_TRANSFORMS_DEMO_PROJECT_NAME"/p' "${PROJECT_ROOT}/init/variable.sh" > "${TEST_ROOT}/project-metadata.sh"
+    source "${TEST_ROOT}/project-metadata.sh"
+    [[ "${DATA_TRANSFORMS_DEMO_PROJECT_NAME}" == metadata_project ]] || fail "Metadata override was not resolved"
+  )
+  if grep -Eq 'DATA_TRANSFORMS_(DEMO|MEDALLION)_PROJECT_NAME' "${PROJECT_ROOT}/init/setenv.sh"; then
+    fail "Project env generation changed; verify metadata propagation and service precedence"
+  fi
+  check_service_env() (
+    load_env
+    [[ "${DATA_TRANSFORMS_DEMO_PROJECT_NAME:-${DEFAULT_DEMO_PROJECT_NAME}}" == "$1" ]] || fail "Unexpected base project"
+    [[ "${DATA_TRANSFORMS_MEDALLION_PROJECT_NAME:-asterion_medallion}" == "$2" ]] || fail "Unexpected medallion project"
+  )
+  check_service_env asterion asterion_medallion
+  printf '%s\n' 'DATA_TRANSFORMS_DEMO_PROJECT_NAME=host_project' 'DATA_TRANSFORMS_MEDALLION_PROJECT_NAME=host_medallion' > "${ENV_FILES[0]}"
+  check_service_env host_project host_medallion
+  printf '%s\n' 'DATA_TRANSFORMS_DEMO_PROJECT_NAME=ingestion_project' 'DATA_TRANSFORMS_MEDALLION_PROJECT_NAME=ingestion_medallion' > "${ENV_FILES[1]}"
+  check_service_env ingestion_project ingestion_medallion
+)
+
+unset DATA_TRANSFORMS_DEMO_PROJECT_NAME DATA_TRANSFORMS_MEDALLION_PROJECT_NAME
 DATA_TRANSFORMS_DEMO_DATA_FLOW_NAME="dataFlow"
 DATA_TRANSFORMS_DEMO_DATA_FLOW_SOURCE_TABLE="PRODUCT_MASTER_RAW_ICEBERG_EXT"
 DATA_TRANSFORMS_DEMO_DATA_FLOW_TARGET_TABLE="GOLD_PRODUCTS"
@@ -561,10 +587,27 @@ api_request() {
   API_STATUS=200
   case "${method} ${path}" in
     "GET /mock-api/mappings"|"GET /mock-api/bulkload")
-      printf '[]\n' > "${output_file}"
+      local saved="${WORK_DIR}/saved-${path##*/}.json"
+      if [[ -f "${saved}" ]]; then
+        printf '[%s]\n' "$(<"${saved}")" > "${output_file}"
+      else
+        printf '[]\n' > "${output_file}"
+      fi
       ;;
-    "GET /mock-api/projects/name/peakgear")
-      printf '%s\n' '{"name":"peakgear","code":"PEAKGEAR","globalId":"project-default"}' > "${output_file}"
+    "GET /mock-api/projects/name/asterion")
+      if [[ ! -f "${WORK_DIR}/saved-projects.json" ]]; then
+        API_STATUS=404
+        return 1
+      fi
+      cp "${WORK_DIR}/saved-projects.json" "${output_file}"
+      ;;
+    "POST /mock-api/projects")
+      "${PYTHON_BIN}" - "${data_file}" <<'PYPROJECT'
+import json, sys
+with open(sys.argv[1]) as handle:
+    assert json.load(handle) == {"name": "asterion", "code": "ASTERION"}
+PYPROJECT
+      printf '%s\n' '{"name":"asterion","code":"ASTERION","globalId":"project-default"}' > "${output_file}"
       ;;
     "GET /mock-api/datastores")
       cat > "${output_file}" <<'JSON'
@@ -576,7 +619,7 @@ JSON
       ;;
     "POST /mock-api/mappings")
       cp "${data_file}" "${MOCK_FLOW_PAYLOAD_FILE}"
-      printf '%s\n' '{"name":"dataFlow","globalId":"flow-default","projectName":"peakgear"}' > "${output_file}"
+      printf '%s\n' '{"name":"dataFlow","globalId":"flow-default","projectName":"asterion"}' > "${output_file}"
       ;;
     "GET /mock-api/dataservers/id/iceberg-default")
       printf '%s\n' '{"name":"pg-iceberg","globalId":"iceberg-default","schemas":[{"globalId":"iceberg-gold","dataSchema":"gold","schemaShortName":"gold","parentServer":"pg-iceberg","parentServerGlobalId":"iceberg-default","schemaName":"pg-iceberg.gold","workSchema":"gold","logicalSchema":"ICEBERG_LS","logicalSchemaTag":"IMPORTED_SCHEMA","technology":"APACHE_ICEBERG","default":true}]}' > "${output_file}"
@@ -586,16 +629,26 @@ JSON
       ;;
     "POST /mock-api/bulkload")
       cp "${data_file}" "${MOCK_LOAD_PAYLOAD_FILE}"
-      printf '%s\n' '{"bulkLoadName":"dataLoad","globalId":"load-default","parentProjectName":"peakgear","deploymentStatus":"VALID"}' > "${output_file}"
+      printf '%s\n' '{"bulkLoadName":"dataLoad","globalId":"load-default","parentProjectName":"asterion","deploymentStatus":"VALID"}' > "${output_file}"
       ;;
     *)
       fail "Unexpected demo mocked API request: ${method} ${path}"
       ;;
   esac
+  if [[ "${method}" == POST ]]; then
+    printf '%s\n' "${path}" >> "${WORK_DIR}/demo-creates"
+    cp "${output_file}" "${WORK_DIR}/saved-${path##*/}.json"
+  fi
 }
 
-ensure_demo_data_flow "/mock-api" || fail "Demo data-flow provisioning failed."
-ensure_demo_data_load "/mock-api" || fail "Demo data-load provisioning failed."
+for pass in 1 2; do
+  ensure_demo_project "/mock-api" || fail "Demo project provisioning failed on pass ${pass}"
+  [[ "$(<"${WORK_DIR}/demo-project-id")" == project-default ]] || fail "Unexpected returned project ID"
+  ensure_demo_data_flow "/mock-api" || fail "Demo data-flow provisioning failed on pass ${pass}"
+  ensure_demo_data_load "/mock-api" || fail "Demo data-load provisioning failed on pass ${pass}"
+done
+printf '%s\n' /mock-api/projects /mock-api/mappings /mock-api/bulkload > "${WORK_DIR}/expected-creates"
+cmp "${WORK_DIR}/expected-creates" "${WORK_DIR}/demo-creates" || fail "Unexpected repeated creation"
 "${PYTHON_BIN}" - "${MOCK_FLOW_PAYLOAD_FILE}" "${MOCK_LOAD_PAYLOAD_FILE}" <<'PY'
 import json
 import sys
@@ -603,13 +656,15 @@ import sys
 flow = json.load(open(sys.argv[1], encoding="utf-8"))
 load = json.load(open(sys.argv[2], encoding="utf-8"))
 assert flow["name"] == "dataFlow"
-assert flow["projectName"] == "peakgear"
+assert flow["projectName"] == "asterion"
+assert flow["projectCode"] == "ASTERION"
 assert flow["sources"][0]["name"] == "PRODUCT_MASTER_RAW_ICEBERG_EXT"
 assert flow["targets"][0]["name"] == "GOLD_PRODUCTS"
 assert flow["dbfunc_substitutions"][0]["name"] == "Substitution"
 assert flow["dbfunc_substitutions"][0]["attributes"][1]["substitutionMap"] == {"NetSuite": "Databricks"}
 assert load["bulkLoadName"] == "dataLoad"
-assert load["parentProjectName"] == "peakgear"
+assert load["parentProjectName"] == "asterion"
+assert load["parentProjectID"] == "project-default"
 assert load["targetModel"]["schema"]["schemaName"] == "pg-iceberg.gold"
 assert load["sourceTables"] == [
     {"sourceTableName": "GOLD_PRODUCTS", "targetPreloadAction": "APPEND"},
@@ -618,6 +673,9 @@ assert load["sourceTables"] == [
 assert "dataLoadOptions" not in load
 PY
 
+asterion_reply=404
+legacy_reply=404
+custom_reply=404
 RESET_CALLS_FILE="${WORK_DIR}/reset-calls.log"
 api_request() {
   local method="$1"
@@ -628,22 +686,27 @@ api_request() {
   API_STATUS=200
   printf '%s %s\n' "${method}" "${path}" >> "${RESET_CALLS_FILE}"
   case "${method} ${path}" in
-    "GET /mock-api/projects/name/peakgear_medallion")
-      if [[ "${MOCK_MEDALLION_PRESENT:-false}" == true ]]; then
-        printf '%s\n' '{"name":"peakgear_medallion","globalId":"medallion-id"}' > "${output_file}"
-      else
-        API_STATUS=404
-        return 1
-      fi
+    "GET /mock-api/projects/name/asterion_medallion"|"GET /mock-api/projects/name/peakgear_medallion"|"GET /mock-api/projects/name/custom_medallion")
+      local name="${path##*/}" reply
+      case "${name}" in
+        asterion_medallion) reply="${asterion_reply}" ;;
+        peakgear_medallion) reply="${legacy_reply}" ;;
+        custom_medallion) reply="${custom_reply}" ;;
+      esac
+      case "${reply}" in
+        present) printf '{"name":"%s","globalId":"medallion-id"}\n' "${name}" > "${output_file}" ;;
+        404|503) API_STATUS="${reply}"; return 1 ;;
+        *) printf '%s' "${reply}" > "${output_file}" ;;
+      esac
       ;;
     "GET /mock-api/bulkload")
-      printf '%s\n' '[{"bulkLoadName":"dataLoad","parentProjectName":"peakgear","globalId":"load-id"}]' > "${output_file}"
+      printf '%s\n' '[{"bulkLoadName":"dataLoad","parentProjectName":"asterion","globalId":"load-id"}]' > "${output_file}"
       ;;
     "GET /mock-api/mappings")
-      printf '%s\n' '[{"name":"dataFlow","projectName":"peakgear","globalId":"flow-id"}]' > "${output_file}"
+      printf '%s\n' '[{"name":"dataFlow","projectName":"asterion","globalId":"flow-id"}]' > "${output_file}"
       ;;
-    "GET /mock-api/projects/name/peakgear")
-      printf '%s\n' '{"name":"peakgear","globalId":"project-id"}' > "${output_file}"
+    "GET /mock-api/projects/name/asterion")
+      printf '%s\n' '{"name":"asterion","globalId":"project-id"}' > "${output_file}"
       ;;
     "GET /mock-api/models")
       printf '%s\n' '[{"modelCode":"PG","globalId":"model-id"}]' > "${output_file}"
@@ -663,12 +726,13 @@ api_request() {
 reset_demo_data_transforms "/mock-api" || fail "Data Transforms demo reset failed."
 expected_reset_calls="${WORK_DIR}/expected-reset-calls.log"
 cat > "${expected_reset_calls}" <<'EOF'
+GET /mock-api/projects/name/asterion_medallion
 GET /mock-api/projects/name/peakgear_medallion
 GET /mock-api/bulkload
 DELETE /mock-api/bulkload/id/load-id
 GET /mock-api/mappings
 DELETE /mock-api/mappings/id/flow-id
-GET /mock-api/projects/name/peakgear
+GET /mock-api/projects/name/asterion
 DELETE /mock-api/projects/id/project-id
 GET /mock-api/models
 DELETE /mock-api/models/id/model-id
@@ -679,13 +743,87 @@ EOF
 cmp -s "${expected_reset_calls}" "${RESET_CALLS_FILE}" \
   || fail "Data Transforms demo reset did not use the expected scoped deletion order."
 
-MOCK_MEDALLION_PRESENT=true
-RESET_CALLS_FILE="${WORK_DIR}/protected-reset-calls.log"
-reset_demo_data_transforms "/mock-api" || fail "Medallion reset guard failed."
-[[ "$(wc -l < "${RESET_CALLS_FILE}" | tr -d ' ')" == 1 ]] \
-  || fail "Reset touched shared metadata despite the medallion project."
-grep -q '^GET /mock-api/projects/name/peakgear_medallion$' "${RESET_CALLS_FILE}" \
-  || fail "Reset did not check the medallion project."
+# Check both the outcome and the full transcript: a protected reset must
+# never enter the cleanup body, even for a partial or malformed response.
+check_guard() {
+  local expected_status="$1" actual_status=0 name
+  shift
+  : > "${RESET_CALLS_FILE}"
+  reset_demo_data_transforms "/mock-api" || actual_status=$?
+  [[ "${actual_status}" == "${expected_status}" ]] || fail "Unexpected guard result for $*"
+  for name in "$@"; do
+    printf 'GET /mock-api/projects/name/%s\n' "${name}"
+  done > "${expected_reset_calls}"
+  cmp "${expected_reset_calls}" "${RESET_CALLS_FILE}" || fail "Unexpected guard calls for $*"
+}
+
+new_name=asterion_medallion
+old_name=peakgear_medallion
+asterion_reply=present
+check_guard 0 "${new_name}"
+legacy_reply=present
+check_guard 0 "${new_name}"
+asterion_reply=404
+check_guard 0 "${new_name}" "${old_name}"
+DATA_TRANSFORMS_MEDALLION_PROJECT_NAME="${old_name}"
+legacy_reply=404
+asterion_reply=present
+check_guard 0 "${old_name}" "${new_name}"
+DATA_TRANSFORMS_MEDALLION_PROJECT_NAME=custom_medallion
+custom_reply=present
+check_guard 0 custom_medallion
+custom_reply=404
+check_guard 0 custom_medallion "${new_name}"
+asterion_reply=404
+legacy_reply=present
+check_guard 0 custom_medallion "${new_name}" "${old_name}"
+unset DATA_TRANSFORMS_MEDALLION_PROJECT_NAME
+
+for ambiguous in '' '{}' '[]' 'invalid JSON' '{"name":"other","id":"other-id"}' '{"name":"asterion_medallion"}'; do
+  asterion_reply="${ambiguous}"
+  legacy_reply="${ambiguous}"
+  check_guard 1 "${new_name}" "${old_name}"
+done
+asterion_reply='{}'
+legacy_reply=404
+check_guard 1 "${new_name}" "${old_name}"
+legacy_reply=present
+check_guard 0 "${new_name}" "${old_name}"
+asterion_reply=404
+legacy_reply='{}'
+check_guard 1 "${new_name}" "${old_name}"
+legacy_reply=503
+check_guard 1 "${new_name}" "${old_name}"
+asterion_reply=503
+check_guard 1 "${new_name}"
+
+# The same reset body must also succeed on a repository with no targets.
+(
+  find_connection_id() { return 1; }
+  find_adb_connection_id() { return 1; }
+  api_request() {
+    printf '%s %s\n' "$1" "$2" >> "${RESET_CALLS_FILE}"
+    case "$1 $2" in
+      "GET /mock-api/projects/name/"*) API_STATUS=404; return 1 ;;
+      "GET /mock-api/bulkload"|"GET /mock-api/mappings"|"GET /mock-api/models")
+        API_STATUS=200
+        printf '[]\n' > "$4"
+        ;;
+      *) fail "Unexpected empty repository request: $1 $2" ;;
+    esac
+  }
+  : > "${RESET_CALLS_FILE}"
+  reset_demo_data_transforms "/mock-api" || fail "Reset failed on an empty repository"
+  cat > "${expected_reset_calls}" <<'EOF'
+GET /mock-api/projects/name/asterion_medallion
+GET /mock-api/projects/name/peakgear_medallion
+GET /mock-api/bulkload
+GET /mock-api/mappings
+GET /mock-api/projects/name/asterion
+GET /mock-api/models
+EOF
+  cmp "${expected_reset_calls}" "${RESET_CALLS_FILE}" || fail "Unexpected empty reset calls"
+)
 
 is_disabled false || fail "false must disable provisioning."
 is_disabled 0 || fail "0 must disable provisioning."

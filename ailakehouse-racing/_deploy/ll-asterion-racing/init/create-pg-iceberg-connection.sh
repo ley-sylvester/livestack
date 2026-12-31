@@ -23,7 +23,7 @@ DEFAULT_GRAVITINO_PORT="1525"
 DEFAULT_API_PREFIX="/odi/odi-rest/v1"
 DEFAULT_MAX_ATTEMPTS="60"
 DEFAULT_RETRY_SECONDS="15"
-DEFAULT_DEMO_PROJECT_NAME="peakgear"
+DEFAULT_DEMO_PROJECT_NAME="asterion"
 DEFAULT_API_CONNECT_TIMEOUT="15"
 DEFAULT_API_MAX_TIME="60"
 
@@ -1280,17 +1280,35 @@ delete_data_transforms_object() {
 
 reset_demo_data_transforms() {
   local api_prefix="$1"
-  local medallion_name="${DATA_TRANSFORMS_MEDALLION_PROJECT_NAME:-peakgear_medallion}"
+  local configured_medallion="${DATA_TRANSFORMS_MEDALLION_PROJECT_NAME:-asterion_medallion}"
   local medallion_file="${WORK_DIR}/medallion-reset-guard.json"
-  # Reset removes shared PG schema metadata with cascade=true. Once the second
-  # project exists, preserve both projects and let ensure_* add missing objects.
-  if api_request "GET" "${api_prefix}/projects/name/${medallion_name}" "" "${medallion_file}"; then
-    if [[ -n "$(extract_project_id "${medallion_file}" "${medallion_name}" || true)" ]]; then
-      log "Preserving Data Transforms projects: ${medallion_name} uses shared PG metadata; skipping demo reset."
-      return 0
+  local medallion_name
+  local -a medallion_names=("${configured_medallion}")
+  local indeterminate_lookup=false
+
+  for medallion_name in asterion_medallion peakgear_medallion; do
+    if [[ "${medallion_name}" != "${configured_medallion}" ]]; then
+      medallion_names+=("${medallion_name}")
     fi
-  elif [[ "${API_STATUS}" != "404" ]]; then
-    log "Cannot check medallion dependencies; refusing shared metadata reset."
+  done
+
+  # Either project name can own workflows that depend on shared PG metadata.
+  for medallion_name in "${medallion_names[@]}"; do
+    if api_request "GET" "${api_prefix}/projects/name/${medallion_name}" "" "${medallion_file}"; then
+      if [[ -n "$(extract_project_id "${medallion_file}" "${medallion_name}" || true)" ]]; then
+        log "Preserving Data Transforms projects: ${medallion_name} uses shared PG metadata; skipping demo reset."
+        return 0
+      fi
+      log "Could not identify ${medallion_name} in the successful project lookup response."
+      indeterminate_lookup=true
+    elif [[ "${API_STATUS}" != "404" ]]; then
+      log "Cannot check medallion dependencies; refusing shared metadata reset."
+      return 1
+    fi
+  done
+
+  if [[ "${indeterminate_lookup}" == true ]]; then
+    log "Medallion project absence could not be confirmed; refusing shared metadata reset."
     return 1
   fi
   local project_name="${DATA_TRANSFORMS_DEMO_PROJECT_NAME:-${DEFAULT_DEMO_PROJECT_NAME}}"

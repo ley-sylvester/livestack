@@ -104,14 +104,74 @@ class Tests(unittest.TestCase):
         self.assertEqual({v['defaultValue'] for v in BUNDLE['variables']},
                          {'${PG_PASSWORD}', '${AI_DATA_CATALOG_URL}'})
 
+    def test_deployed_project_name_and_collisions(self):
+        class Rendered(Exception):
+            pass
+
+        # Stop at the first side-effect boundary and inspect the rendered payload.
+        with patch.dict(os.environ, {}, clear=True), patch.object(m, 'setup_database', side_effect=Rendered) as setup:
+            for configured, expected in ((None, 'asterion_medallion'), ('custom_medallion', 'custom_medallion')):
+                if configured:
+                    os.environ['DATA_TRANSFORMS_MEDALLION_PROJECT_NAME'] = configured
+                with self.assertRaises(Rendered):
+                    m.main()
+                self.assertEqual(setup.call_args[0][0]['project'], {'name': expected, 'code': expected.upper()})
+            setup.reset_mock()
+            for reserved in ('Asterion', 'PeakGear'):
+                os.environ['DATA_TRANSFORMS_MEDALLION_PROJECT_NAME'] = reserved
+                with self.assertRaisesRegex(m.ProvisionError, 'Unsafe medallion project name'):
+                    m.main()
+            setup.assert_not_called()
+
+    def test_asterion_project_associations(self):
+        bundle = m.project_template(BUNDLE, 'asterion_medallion')
+        self.assertEqual(bundle['databaseObjects'], BUNDLE['databaseObjects'])
+        self.assertEqual(bundle['bulkload'], BUNDLE['bulkload'])
+        self.assertEqual(len(bundle['packages']), 5)
+        for group in ('mappings', 'packages', 'variables'):
+            for item in bundle[group]:
+                self.assertEqual(item['projectName'], 'asterion_medallion')
+                self.assertEqual(item['projectCode'], 'ASTERION_MEDALLION')
+        for variable in bundle['variables']:
+            self.assertEqual(variable['qualifiedName'], 'ASTERION_MEDALLION.' + variable['variableName'])
+        for original, rendered in zip(BUNDLE['packages'], bundle['packages']):
+            for before, after in zip(original.get('sqlSteps', []), rendered.get('sqlSteps', [])):
+                expected = before['sqlText']
+                if original['name'] == 'wf_02_bronze_to_silver':
+                    for var in ('v_pg_aicat_catalog_url', 'v_pg_password'):
+                        qualifier = '#PEAKGEAR_MEDALLION.' + var
+                        self.assertIn(qualifier, expected)
+                        expected = expected.replace(qualifier, '#ASTERION_MEDALLION.' + var)
+                self.assertEqual(after['sqlText'], expected)
+        self.assertNotIn('peakgear_medallion', json.dumps(bundle).lower())
+
     def test_create_then_noop_preserves_peakgear(self):
+        bundle = m.project_template(BUNDLE, 'asterion_medallion')
         api = FakeApi()
         original = copy.deepcopy(api.items['mappings'][0])
-        with patch.dict(os.environ, {'DBPASSWORD': 'test-only', 'AI_DATA_CATALOG_URL': 'https://example.test/catalog'}), patch.object(m, 'ensure_silver_namespace'):
-            m.provision(api, BUNDLE, ORACLE, CATALOG, 'test-agent')
+        with patch.dict(os.environ, {'ADB_STREAM_SCHEMA_PASSWORD': '', 'DBPASSWORD': 'test-only', 'AI_DATA_CATALOG_URL': 'https://example.test/catalog'}), patch.object(m, 'ensure_silver_namespace'):
+            m.provision(api, bundle, ORACLE, CATALOG, 'test-agent')
             self.assertEqual(len(api.writes), 12)  # project, 2 variables, 3 flows, load, 5 workflows
+            load, = api.items['bulkload']
+            self.assertEqual(load['parentProjectName'], 'asterion_medallion')
+            self.assertEqual(load['parentProjectID'], api.project['globalId'])
+            expected_values = {'v_pg_password': 'test-only', 'v_pg_aicat_catalog_url': 'https://example.test/catalog'}
+            self.assertEqual({v['variableName']: v['defaultValue'] for v in api.items['variables']}, expected_values)
+            for var in api.items['variables']:
+                self.assertEqual(var['projectGlobalId'], api.project['globalId'])
+            for collection, steps, name_key, id_key in (
+                ('mappings', 'mappingSteps', 'mappingName', 'mappingGlobalId'),
+                ('bulkload', 'bulkLoadSteps', 'bulkLoadName', 'bulkLoadGlobalId'),
+                ('packages', 'packageSteps', 'packageName', 'packageGlobalId'),
+            ):
+                ids = {o.get('name', o.get('bulkLoadName')): o['globalId'] for o in api.items[collection]}
+                for workflow in api.items['packages']:
+                    for step in workflow.get(steps, []):
+                        self.assertEqual(step[id_key], ids[step[name_key]])
+            saved = copy.deepcopy((api.project, api.items))
             api.writes.clear()
-            m.provision(api, BUNDLE, ORACLE, CATALOG, 'test-agent')
+            m.provision(api, bundle, ORACLE, CATALOG, 'test-agent')
+        self.assertEqual((api.project, api.items), saved)
         self.assertEqual(api.writes, [])
         self.assertEqual(api.items['mappings'][0], original)
 

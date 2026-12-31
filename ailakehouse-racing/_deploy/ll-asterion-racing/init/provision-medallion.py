@@ -282,8 +282,8 @@ def provision(api, bundle, oracle, catalog, agent):
 
 def main():
     bundle = json.loads((Path(__file__).parent / 'data-transforms/peakgear-medallion.json').read_text())
-    name = os.environ.get('DATA_TRANSFORMS_MEDALLION_PROJECT_NAME', 'peakgear_medallion')
-    if not name.replace('_', '').isalnum() or name.lower() == 'peakgear':
+    name = os.environ.get('DATA_TRANSFORMS_MEDALLION_PROJECT_NAME', 'asterion_medallion')
+    if not name.replace('_', '').isalnum() or name.lower() in ('peakgear', 'asterion'):
         raise ProvisionError('Unsafe medallion project name')
     bundle = project_template(bundle, name)
     setup_database(bundle)

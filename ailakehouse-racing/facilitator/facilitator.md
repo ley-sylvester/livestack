@@ -28,7 +28,7 @@ Lead **Prepare and Explore Data with SQL and AI in Oracle AI Lakehouse** using t
 
    Expect **138 °C**, a **125 °C** limit, **3.2 bar**, and **74 L/h**. The curated target is expected to be empty in a fresh reservation before the workflow runs. Preserve any existing rows. If the source is unavailable, record the reservation and provisioning diagnostic for the deployment operator.
 
-3. Follow [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-silver.md). Open **Process → Transform Iceberg Data → Open Data Transforms**. In project `peakgear_medallion`, run `wf_f1_pump_telemetry` twice in the rehearsal reservation. Check the target after each run.
+3. Follow [Transform Iceberg Data](../process-bronze-to-silver/process-bronze-to-silver.md). Open **Process → Transform Iceberg Data → Open Data Transforms**. In project `asterion_medallion`, run `wf_f1_pump_telemetry` twice in the rehearsal reservation. Check the target after each run.
 
    ```sql
    <copy>

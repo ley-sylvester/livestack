@@ -130,7 +130,8 @@ export default function RealTimeStreaming() {
     {
       label: 'OSA Pipeline',
       connected: pipelineCreated,
-      detail: pipelineCreated ? 'Confirmed in OSA' : 'Create the pipeline in OSA',
+      statusLabel: pipelineCreated ? 'Learner confirmed' : 'Awaiting confirmation',
+      detail: 'Check the live pipeline status in OSA.',
     },
   ], [generator.available, generator.error, lakehouse.connected, lakehouse.detail, lakehouse.targetTable, osaStatus, pipelineCreated]);
 
@@ -195,7 +196,7 @@ export default function RealTimeStreaming() {
             <div>
               <span>Password</span>
               <div className="credential-copy-row">
-                <strong>{osaPassword || 'Not configured'}</strong>
+                <strong>{osaPassword ? '••••••••' : 'Not configured'}</strong>
                 <CopySecretButton value={osaPassword} label="OSA password" />
               </div>
             </div>
@@ -212,7 +213,7 @@ export default function RealTimeStreaming() {
       <section className="streaming-status-grid" aria-label="Streaming status">
         {statusCards.map((item) => (
           <article key={item.label} className="streaming-status-card">
-            <StatusPill connected={item.connected} label={item.connected ? 'Ready' : 'Pending'} />
+            <StatusPill connected={item.connected} label={item.statusLabel ?? (item.connected ? 'Ready' : 'Pending')} />
             <h3>{item.label}</h3>
             <p>{item.detail}</p>
           </article>
@@ -244,7 +245,7 @@ export default function RealTimeStreaming() {
             />
             <span>
               <strong>OSA pipeline has been created</strong>
-              <small>Required before starting the generator.</small>
+              <small>Confirm here after checking that the pipeline is published and running in OSA.</small>
             </span>
           </label>
 

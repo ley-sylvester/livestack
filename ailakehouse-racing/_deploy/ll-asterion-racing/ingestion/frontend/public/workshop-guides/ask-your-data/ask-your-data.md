@@ -41,7 +41,7 @@ Use Oracle Select AI to compare Asterion Racing’s fuel-pump cooling designs un
 
 The query retrieves the simulation evidence. You use it to make a design recommendation. `EC-204` separately records sourcing approval. Human engineering release requires its own review and evidence.
 
-Foundation participants should carry the recommendation, simulation IDs, and mass difference into their scheduled sourcing exercise.
+Use the recommendation, simulation IDs, and mass difference when reviewing sourcing requirements in [Racing Operations Agents](../racing-operations-agents/racing-operations-agents.md).
 
 ## Acknowledgements
 

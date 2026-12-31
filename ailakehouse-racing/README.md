@@ -1,6 +1,6 @@
 # Asterion Racing AI Lakehouse LiveStack
 
-Asterion Racing is a fictional team that uses telemetry, engineering documents, component demand, inventory, and orders to make engineering and procurement decisions. This standalone Oracle LiveLabs workshop includes 17 core exercises in data ingestion, processing, cataloging, analytics, and AI.
+Asterion Racing is a fictional team that uses telemetry, engineering documents, component demand, inventory, and orders to make engineering and procurement decisions. This standalone Oracle LiveLabs workshop includes 19 core exercises in data ingestion, processing, cataloging, analytics, and AI.
 
 Follow the investigation after both cars experience reduced power. Trace the lap-46 fuel-pump temperature exceedance for car `01`, compare cooling designs, and identify the evidence needed before engineering release. The recorded exceedance documents the incident without resolving its mechanical cause. The workshop also covers component discovery, inventory planning, and kit logistics.
 
@@ -40,8 +40,10 @@ The telemetry exercises follow the Bronze, Silver, and Gold lifecycle. **Bronze*
 | Process | [Publish Prepared Data to Iceberg](load-to-iceberg/load-to-iceberg.md) | Oracle Data Transforms to publish prepared data and verify the table metadata and committed snapshot. |
 | Catalog | [Data Catalog and Table AI Assist](data-catalog/data-catalog.md) | Oracle Data Studio and Table AI Assist to create and verify a reusable lap view. |
 | Serve Data | [Engineering Operations Dashboard](operations-dashboard/operations-dashboard.md) | Relational SQL to trace the dashboard observation to the curated telemetry row. |
+| Serve Data | [Supply Operations Dashboard](supply-operations-dashboard/supply-operations-dashboard.md) | Relational SQL, component vector search, and a JSON Relational Duality View to review stock and supply risk. |
 | Serve Data | [Engineering Component Catalog](cooling-design-catalog/cooling-design-catalog.md) | Relational joins, filters, and aggregation to find a component and review inventory. |
 | Serve Data | [Engineering Evidence Search](thermal-event-monitoring/thermal-event-monitoring.md) | Oracle AI Vector Search to retrieve passages and check them against the original report. |
+| Serve Data | [Component Demand Sensing](component-demand-sensing/component-demand-sensing.md) | Oracle AI Vector Search to find candidate components and retrieve engineering demand signals. |
 | Serve Data | [Engineering Requirements Network](engineering-requirements-network/engineering-requirements-network.md) | Oracle SQL Property Graphs and `GRAPH_TABLE` to retrieve engineering relationships for interactive exploration. |
 | Serve Data | [Kit Logistics Map](kit-logistics-map/kit-logistics-map.md) | Oracle Spatial for stored geography and boundary conversion, with browser-side H3 density and schematic map rendering. |
 | Serve Data | [Kit Orders & Fulfillment Flow](kit-orders-and-fulfillment/kit-orders-and-fulfillment.md) | Oracle JSON Relational Duality Views to inspect an order as a document, with route details where available. |
@@ -58,9 +60,9 @@ Simulation evidence supports a design recommendation. Sourcing approval is a sep
 - **Independent OCI tenancy.** [Deploy Asterion Racing with Terraform](deploy-livestack-terraform/deploy-livestack-terraform.md) is provisional. The approved standalone release and independent-tenancy rehearsal are pending.
 - **Maintainer reference.** The [image-build and host packaging notes](_deploy/ll-asterion-racing/README.md) describe the repository’s deployment source. The image-build release, host payload, and standalone Terraform stack package serve different purposes.
 
-## Optional Foundation Event Path
+## 75 Minute Engineering Investigation Path
 
-The [Foundation Event Path](foundation-path/foundation-path.md) is a separate event experience based on Anthony Marino’s Foundation Developer Kit. F1 prepares and verifies a learner-owned telemetry view for handoff. In the separate F2 and F3 workshops, participants build an agent in Oracle AI Data Platform, then extend and redeploy the same flow. The standalone Racing Operations Agents exercise uses a prepared Select AI Agent.
+Follow the [75 Minute Engineering Investigation Path](foundation-path/foundation-path.md) to prepare and verify the fuel-pump lap view, compare cooling designs, and check Design B’s sourcing requirements using the prepared Select AI Agent and engineering documents.
 
 ## Need Help?
 

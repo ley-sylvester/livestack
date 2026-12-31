@@ -21,7 +21,7 @@ Estimated Time: **15 minutes**
 
    ![Procurement & Inventory Predictions under Serve AI](images/placeholder-asterion-task-1-1.png)
 
-3. Review **Components classified as surge**, **Requesting teams**, **Requested quantity trend R²**, and **Active ML Models**. **Active ML Models** counts persisted models. Check the method and fallback notices on each tab to determine how its results were produced.
+3. Review **Components classified as surge**, **Requesting teams**, **Requested quantity trend R²**, and **Reported Mining Models**. The card reports persisted, non-ONNX models in the schema. The primary summary substitutes four for a zero or missing count. The quantity forecast uses SQL regression at query time. Check the method and fallback notices on each tab to determine how its results were produced.
 
 ## Task 2: Review component demand risk
 

@@ -1,7 +1,3 @@
-# Batch and File Loading
-
-Load the component master extract from OCI Object Storage into the Bronze layer using Oracle Data Studio. The Iceberg transformation supplies race telemetry separately.
-
 ## Load the source file
 
 1. Click **Open Data Studio** and sign in as `PG` using the displayed login information. In Database Actions, open **Data Studio → Data Load → Load Data**.
@@ -23,9 +19,3 @@ Load the component master extract from OCI Object Storage into the Bronze layer 
 Before retrying a load, review the load history, source URL, selected filename, and target action. Appending the same file can duplicate records.
 
 If Data Studio reports `ORA-20011: Invalid object URI`, record the job ID, time, and operation. Compare the saved file selection with a fresh listing from the current Object Storage prefix. Keep the access URL private. Check the existing Bronze table to verify the result of the initial load.
-
-## Acknowledgements
-
-- **Author** - Ley Sylvester
-- **Contributor** - Kevin Lazarz, Anthony Marino
-- **Last Updated By/Date** - Ley Sylvester December 2026

@@ -284,7 +284,7 @@ export_metadata_or_default "DATA_TRANSFORMS_AICAT_USERNAME" "data_transforms_aic
 export_metadata_or_default "DATA_TRANSFORMS_AGENT_NAME" "data_transforms_agent_name" "${DATA_TRANSFORMS_AGENT_NAME:-}"
 export_metadata_or_default "DATA_TRANSFORMS_DEMO_AUTO_CREATE" "data_transforms_demo_auto_create" "${DATA_TRANSFORMS_DEMO_AUTO_CREATE:-true}"
 export_metadata_or_default "DATA_TRANSFORMS_DEMO_RESET" "data_transforms_demo_reset" "${DATA_TRANSFORMS_DEMO_RESET:-true}"
-export_metadata_or_default "DATA_TRANSFORMS_DEMO_PROJECT_NAME" "data_transforms_demo_project_name" "${DATA_TRANSFORMS_DEMO_PROJECT_NAME:-peakgear}"
+export_metadata_or_default "DATA_TRANSFORMS_DEMO_PROJECT_NAME" "data_transforms_demo_project_name" "${DATA_TRANSFORMS_DEMO_PROJECT_NAME:-asterion}"
 export_metadata_or_default "DATA_TRANSFORMS_DEMO_DATA_FLOW_NAME" "data_transforms_demo_data_flow_name" "${DATA_TRANSFORMS_DEMO_DATA_FLOW_NAME:-dataFlow}"
 export_metadata_or_default "DATA_TRANSFORMS_DEMO_DATA_FLOW_SOURCE_TABLE" "data_transforms_demo_data_flow_source_table" "${DATA_TRANSFORMS_DEMO_DATA_FLOW_SOURCE_TABLE:-PRODUCT_MASTER_RAW_ICEBERG_EXT}"
 export_metadata_or_default "DATA_TRANSFORMS_DEMO_DATA_FLOW_TARGET_TABLE" "data_transforms_demo_data_flow_target_table" "${DATA_TRANSFORMS_DEMO_DATA_FLOW_TARGET_TABLE:-GOLD_PRODUCTS}"

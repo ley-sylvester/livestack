@@ -167,7 +167,7 @@ function FulfillmentMapView({ centers, shipments, customers, zonesData, demandRe
   }, [demandRegions]);
 
   const zones        = zonesData?.zones  || [];
-  const zonesSource  = zonesData?.source || 'virtual';
+  const zonesSource  = zonesData?.source;
 
   return (
     <div className="fulfillment-map-card">
@@ -258,7 +258,8 @@ function FulfillmentMapView({ centers, shipments, customers, zonesData, demandRe
                 <div style={{ fontSize: 11, lineHeight: 1.6 }}>
                   <strong>{z.CENTER_NAME}</strong><br />
                   <span style={{ color: style.color, textTransform: 'capitalize' }}>{z.ZONE_TYPE}</span>
-                  {' '}zone · ≤{z.RADIUS_KM} km · {z.MAX_DELIVERY_HRS}h delivery
+                  {' '}zone · {z.RADIUS_KM} km radius
+                  {z.MAX_DELIVERY_HRS != null && <> · {z.MAX_DELIVERY_HRS}h illustrative delivery value</>}
                 </div>
               </Tooltip>
             </Circle>
@@ -459,13 +460,13 @@ function FulfillmentMapView({ centers, shipments, customers, zonesData, demandRe
 
       {/* ── Spatial Attribution (top-right) ── */}
       <div className="absolute top-4 right-4 z-[1000] text-[10px] bg-[var(--color-surface)]/90 px-3 py-2 rounded-lg border border-[var(--color-border)] pointer-events-none space-y-0.5 text-right">
-        <div><span className="tone-teal">SDO_GEOMETRY</span> spatial routing</div>
+        <div><span className="tone-teal">SDO_GEOMETRY</span> regional boundaries</div>
         {layers.h3 && (
           <div><span className="tone-sienna">H3 res-4</span> · {h3Cells.length} hexagons · {customers?.length ?? 0} requesting teams</div>
         )}
-        {layers.zones && (
+        {layers.zones && zonesSource && (
           <div style={{ color: zonesSource === 'database' ? '#4C825C' : '#AA643B' }}>
-            Zones: {zonesSource === 'database' ? 'Oracle SDO_BUFFER' : 'computed from centers'}
+            Zones: {zonesSource === 'database' ? 'browser circles from stored zone records' : 'virtual circles from facility locations'}
           </div>
         )}
         {layers.demandRegions && (
@@ -511,26 +512,23 @@ export default function FulfillmentMap() {
           <div>
             <p className="text-xs font-semibold text-[var(--color-text-dim)] uppercase tracking-wider mb-2">What's Happening</p>
             <p className="text-[var(--color-text)] leading-relaxed">
-              Every engineering facility, service zone, requesting team address, and demand region is stored as an{' '}
-              <span className="tone-pine font-mono">SDO_GEOMETRY</span> point or polygon.
-              Oracle Spatial's <span className="tone-pine font-mono">SDO_GEOM.SDO_DISTANCE()</span> ranks
-              all storage and distribution sites by proximity in a single SQL — no external routing API.
-              Service zones use <span className="tone-sienna font-mono">SDO_BUFFER</span> circular polygons.
-              Demand regions are Oracle <span className="tone-sienna font-mono">SDO_GEOMETRY</span> polygon boundaries
-              converted to GeoJSON via <span className="tone-sienna font-mono">SDO_UTIL.TO_GEOJSON()</span> and
-              overlaid with forecast data from the <code className="text-xs tone-plum mx-1">demand_forecasts</code> table.
-              The H3 layer bins requesting-team density in the browser via{' '}
-              <span className="tone-sienna font-mono">h3-js</span>.
+              Oracle Spatial stores facility points and regional boundaries as{' '}
+              <span className="tone-pine font-mono">SDO_GEOMETRY</span>. The nearest-site lookup uses{' '}
+              <span className="tone-pine font-mono">SDO_GEOM.SDO_DISTANCE</span> to compare proximity.
+              The regional demand layer uses <span className="tone-sienna font-mono">SDO_UTIL.TO_GEOJSON</span> to convert
+              stored boundaries and joins forecast data from <code className="text-xs tone-plum mx-1">demand_forecasts</code>.
+              The browser draws service-zone circles from facility coordinates and radii. If no stored zone records are returned,
+              the service supplies virtual zones from facility locations. The displayed delivery hours are illustrative.
+              The browser also bins requesting-team locations using <span className="tone-sienna font-mono">h3-js</span>.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <FeatureBadge label="Oracle Spatial" color="green" />
             <FeatureBadge label="SDO_GEOMETRY" color="green" />
             <FeatureBadge label="SDO_GEOM.SDO_DISTANCE" color="green" />
-            <FeatureBadge label="SDO_BUFFER (Zones)" color="yellow" />
+            <FeatureBadge label="Browser-drawn service zones" color="yellow" />
             <FeatureBadge label="Spatial Index (R-Tree)" color="blue" />
             <FeatureBadge label="WGS-84 Geodetic" color="cyan" />
-            <FeatureBadge label="SDO_NN (Nearest Neighbor)" color="orange" />
             <FeatureBadge label="H3 Hexagonal Grid" color="orange" />
             <FeatureBadge label="SDO_UTIL.TO_GEOJSON" color="orange" />
             <FeatureBadge label="demand_regions" color="red" />
@@ -612,7 +610,7 @@ WHERE object_name = 'FULFILLMENT_CENTERS';`} />
             <div className="space-y-1">
               <DiagramBox label="Engineering Facilities" sub="SDO_GEOMETRY points · R-Tree index" color="#437C94" />
               <div className="text-center text-[var(--color-text-dim)] text-[9px]">↓</div>
-              <DiagramBox label="Service Zones" sub="SDO_BUFFER circular polygons · 3 tiers" color="#AA643B" />
+              <DiagramBox label="Service Zones" sub="Browser circles · stored or virtual zones" color="#AA643B" />
               <div className="text-center text-[var(--color-text-dim)] text-[9px]">↓</div>
               <DiagramBox label="Requesting team locations" sub="new · standard · preferred · vip" color="#796087" />
               <div className="text-center text-[var(--color-text-dim)] text-[9px]">↓</div>
@@ -622,7 +620,7 @@ WHERE object_name = 'FULFILLMENT_CENTERS';`} />
             </div>
             <div className="rounded-lg p-2 text-center mt-2" style={{ background: 'rgba(76,130,92,0.06)', border: '1px dashed rgba(76,130,92,0.25)' }}>
               <p className="text-[9px] text-[var(--color-text)]">
-                All geometry stored in Oracle · Spatial indexes support proximity queries
+                Oracle stores facility points and regional boundaries. The browser draws the service zones and H3 cells.
               </p>
             </div>
           </div>

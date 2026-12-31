@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Clipboard } from 'lucide-react';
+import { CheckCircle2, Clipboard, Cloud, Database, Upload } from 'lucide-react';
 import CopySecretButton from '../components/CopySecretButton';
 import ImportanceModal, { ImportanceButton } from '../components/ImportanceModal';
 import { JetButton } from '../components/JetControls';
-import LiveLabsMarkdownGuide from '../components/LiveLabsMarkdownGuide';
+import LakehouseDataFlow from '../components/LakehouseDataFlow';
 import { IMPORTANCE_CONTENT } from '../content/importanceContent';
 import { apiFetch } from '../utils/api';
 
 const PG_USERNAME = 'PG';
-const GUIDE_MARKDOWN_URL = new URL('/workshop-guides/batch-and-file-loading/batch-and-file-loading.md', window.location.origin).href;
-const GUIDE_IMAGE_DIRECTORY_URL = new URL('/workshop-guides/batch-and-file-loading/images/', window.location.origin).href;
-const GUIDE_SOURCE_URL = new URL('/workshop-guides/batch-and-file-loading/batch-and-file-loading.md', window.location.origin).href;
-const GUIDE_SOURCE_DIRECTORY_URL = new URL('/workshop-guides/batch-and-file-loading/', window.location.origin).href;
+const COMPONENT_LOAD_STAGES = [
+  { stage: 'Source', title: 'OCI Object Storage', detail: 'product_master_raw.csv', Icon: Cloud, tone: 'tone-ocean' },
+  { stage: 'Ingest', title: 'Oracle Data Studio', detail: 'Loads the component master CSV', Icon: Upload, tone: 'tone-teal' },
+  { stage: 'Bronze', title: 'Oracle table', detail: 'PG.PRODUCT_MASTER_RAW', Icon: Database, tone: 'tone-sienna' },
+];
 
 export default function BronzeDataLoadGuide({ dataStudioUrl, hasLakehouseConnection, pgPassword }) {
   const [showImportance, setShowImportance] = useState(false);
@@ -27,7 +28,6 @@ export default function BronzeDataLoadGuide({ dataStudioUrl, hasLakehouseConnect
     });
     return () => { active = false; };
   }, []);
-  const seededPgPassword = pgPassword || 'From DBPASSWORD';
   const canCopySeededPgPassword = Boolean(pgPassword);
 
   const openDataStudio = () => {
@@ -56,15 +56,11 @@ export default function BronzeDataLoadGuide({ dataStudioUrl, hasLakehouseConnect
   };
 
   return (
-    <div className="bronze-guide-page fade-in">
+    <div className="bronze-guide-page loading-workshop-page fade-in">
       <section className="bronze-guide-hero">
         <div className="bronze-guide-hero__copy">
           <p className="section-kicker">Ingest</p>
-          <h2>Load Bronze data with Data Studio</h2>
-          <p>
-            Use this guided flow to load the Asterion product master extract from Object Storage
-            into a Bronze table in the PG schema.
-          </p>
+          <p>Bring Asterion Racing’s component master into Oracle as the Bronze source for inventory and procurement data.</p>
         </div>
         <div className="bronze-guide-actions">
           <div className="bronze-guide-action-row">
@@ -96,7 +92,7 @@ export default function BronzeDataLoadGuide({ dataStudioUrl, hasLakehouseConnect
             <div>
               <span>Password</span>
               <div className="credential-copy-row">
-                <strong>{seededPgPassword}</strong>
+                <strong>{canCopySeededPgPassword ? '••••••••' : 'From DBPASSWORD'}</strong>
                 <CopySecretButton
                   value={pgPassword}
                   label="PG password"
@@ -111,10 +107,10 @@ export default function BronzeDataLoadGuide({ dataStudioUrl, hasLakehouseConnect
         <section className="bronze-guide-source bronze-guide-source--hero" aria-labelledby="bronze-source-title">
           <div>
             <h3 id="bronze-source-title">Object Storage prefix</h3>
-            <p>Paste this read-only URL into the Cloud Store public URL field. Bronze files may take a few minutes to appear after provisioning. The URL expires 96 hours after it is created.</p>
+            <p>This read-only pre-authenticated request URL gives Data Studio access to the Bronze files. Files may take a few minutes to appear after provisioning. The URL expires 96 hours after creation.</p>
           </div>
           <div className="bronze-guide-source__url">
-            <code>{objectStoragePrefix || (sourceLoading ? 'Loading URL…' : 'URL unavailable for this deployment.')}</code>
+            <code>{objectStoragePrefix ? '••••••••' : (sourceLoading ? 'Loading URL…' : 'URL unavailable for this deployment.')}</code>
             <button
               type="button"
               className="bronze-guide-copy-button"
@@ -135,14 +131,7 @@ export default function BronzeDataLoadGuide({ dataStudioUrl, hasLakehouseConnect
         content={IMPORTANCE_CONTENT.bronzeLoad}
       />
 
-      <LiveLabsMarkdownGuide
-        markdownUrl={GUIDE_MARKDOWN_URL}
-        imageDirectoryUrl={GUIDE_IMAGE_DIRECTORY_URL}
-        sourceUrl={GUIDE_SOURCE_URL}
-        sourceDirectoryUrl={GUIDE_SOURCE_DIRECTORY_URL}
-        ariaLabel="LiveLabs Batch and File Loading guide"
-        loadingDescription="Loading the workshop instructions for batch and file loading."
-      />
+      <LakehouseDataFlow title="Component master data flow" stages={COMPONENT_LOAD_STAGES} />
     </div>
   );
 }

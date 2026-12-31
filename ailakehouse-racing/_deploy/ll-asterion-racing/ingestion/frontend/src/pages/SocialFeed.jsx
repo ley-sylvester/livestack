@@ -300,16 +300,21 @@ function DemandWorkspace({ currentUser }) {
             <p className="text-[var(--color-text)] leading-relaxed">
               The <span className="tone-teal font-mono">vector search bar</span> embeds your query at runtime using <span className="tone-teal font-mono">VECTOR_EMBEDDING(ALL_MINILM_L12_V2)</span> —
               an ONNX model loaded directly into Oracle. It then computes <span className="tone-sienna font-mono">VECTOR_DISTANCE(COSINE)</span> against{' '}
-              <span className="tone-pine">indexed component descriptions</span> and returns the top matches via an <span className="tone-plum font-mono">ANN index</span>
-              (approximate nearest neighbor). No external API, no Python, no microservice — the entire embedding + search pipeline runs inside the database.
-              The visible feed currently shows <span className="tone-pine">{formatNumber(total)} demand signals</span> from the seeded component demand sample, with{' '}
-              <span className="tone-sienna">semantic matches</span> that connect source activity to components, categories, and regions.
+              <span className="tone-pine">stored component or signal embeddings</span> and requests approximate nearest neighbors.
+              Both vector indexes use <span className="tone-plum font-mono">NEIGHBOR PARTITIONS</span> with a configured target accuracy of 95.
             </p>
           </div>
+          {!busy && !error && (
+            <p className="text-[var(--color-text)]">
+              {submittedQuery
+                ? <><strong>{formatNumber(posts.length)}</strong> of the returned semantic matches pass the current filters. Oracle returns up to 20 matches before those filters are applied.</>
+                : <><strong>{formatNumber(total)}</strong> demand signals match the browse filters across all pages.</>}
+            </p>
+          )}
           <div className="flex flex-wrap gap-1.5">
             <FeatureBadge label="VECTOR_EMBEDDING (ONNX)" color="cyan" />
             <FeatureBadge label="VECTOR_DISTANCE(COSINE)" color="cyan" />
-            <FeatureBadge label="ANN Index (HNSW)" color="purple" />
+            <FeatureBadge label="ANN Index (Neighbor Partitions)" color="purple" />
             <FeatureBadge label="ALL_MINILM_L12_V2" color="green" />
             <FeatureBadge label="384-dim Vectors" color="blue" />
             <FeatureBadge label="FETCH APPROXIMATE" color="yellow" />
@@ -345,7 +350,7 @@ SELECT product_id,
        ROUND(1 - distance, 4) AS similarity_score
 FROM ranked_products
 ORDER BY distance
-FETCH FIRST 10 ROWS ONLY;`} />
+FETCH APPROXIMATE FIRST 8 ROWS ONLY;`} />
           <div>
             <p className="text-[10px] font-semibold text-[var(--color-text-dim)] uppercase tracking-wider mb-2">Vector Search Pipeline</p>
             <div className="space-y-1.5">
@@ -355,7 +360,7 @@ FETCH FIRST 10 ROWS ONLY;`} />
               <div className="text-center text-[var(--color-text-dim)]">↓</div>
               <DiagramBox label="VECTOR_DISTANCE(COSINE)" sub="Query vector vs indexed component descriptions" color="#AA643B" />
               <div className="text-center text-[var(--color-text-dim)]">↓</div>
-              <DiagramBox label="ANN Index Scan" sub="FETCH APPROXIMATE FIRST K ROWS · 95% accuracy" color="#796087" />
+              <DiagramBox label="Approximate nearest neighbors" sub="FETCH APPROXIMATE FIRST K ROWS · index target accuracy 95" color="#796087" />
               <div className="text-center text-[var(--color-text-dim)]">↓</div>
               <DiagramBox label="Ranked components" sub="Similarity score · component category · signal mentions" color="#4C825C" />
             </div>

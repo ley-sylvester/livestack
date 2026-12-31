@@ -548,7 +548,7 @@ function FullDataSetCard({ status, loading, onStart }) {
             Full data set
           </h3>
           <p className="text-sm text-[var(--color-text-dim)] mt-1">
-            The prepared engineering data supports the Foundation investigation. Use this optional loader only for the extended warehouse dataset.
+            The prepared engineering data supports the engineering investigation. Use this optional loader only for the extended warehouse dataset.
           </p>
         </div>
         <button

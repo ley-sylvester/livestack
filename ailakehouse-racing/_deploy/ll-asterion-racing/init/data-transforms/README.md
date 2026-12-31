@@ -3,7 +3,7 @@
 `peakgear-medallion.json` is a portable version of the `peakgear_medallion`
 project exported from the PG Data Transforms environment on 2026-09-25, with
 the five updated cleanse expressions and Gold source attribute selection from
-the 2026-10-19 XML export. It contains:
+the 2026-10-19 XML export. The deployed project defaults to `asterion_medallion`. It contains:
 
 - Three flows: `df_01_enriched_sales_expressions`, `df_02_enriched_sales_cleanse`,
   `df_03_gold_west_product_performance`.
@@ -22,9 +22,9 @@ password, endpoint or object ID is packaged. Access to the Data Transforms
 repository should remain restricted because the project's password variable is
 populated there at runtime, just as in the source project.
 
-The existing `peakgear` project definition is unchanged. Its reset routine now
-skips destructive shared-metadata cleanup whenever `peakgear_medallion` exists,
-protecting both projects on later boots. The new service never calls that reset
+The `asterion` base project reset checks the configured medallion name,
+`asterion_medallion` and `peakgear_medallion`. A matching project protects shared
+metadata. Cleanup proceeds only when every distinct lookup returns HTTP 404. The new service never calls that reset
 function. It is stopped during
 custom-image preparation and runs again on each new VM; it has no baked completion
 marker. Repeat runs preserve user edits and skip existing objects.

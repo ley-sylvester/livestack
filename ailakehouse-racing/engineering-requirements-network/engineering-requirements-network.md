@@ -72,7 +72,7 @@ The graph identifies the required checks and links them to the test plan. Docume
 
 The component catalog can show stock availability. Sourcing approval authorizes obtaining the part. Human engineering release requires accepted inspection results for each completed kit.
 
-If you are following the [Foundation Event Path](?lab=foundation-path), keep `TP-B-01` as the source for the required checks in your sourcing discussion. The [Engineering Evidence Search lab](?lab=thermal-event-monitoring) covers the document retrieval workflow in more detail.
+Use `TP-B-01` as the source for the required checks when reviewing the sourcing recommendation. The [Engineering Evidence Search lab](?lab=thermal-event-monitoring) covers the document retrieval workflow in more detail.
 
 ## Conclusion: Business Outcome
 

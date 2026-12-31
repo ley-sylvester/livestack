@@ -28,6 +28,8 @@ The recommended learning paths take **10, 30, or 60 minutes**. The time for the 
 
 Follow [Get Started](?lab=getstarted) to open the Asterion Racing application in your assigned LiveLabs reservation. Check the prerequisites for the scenes you choose.
 
+The application opens on **Engineering Operations**. Select **AI Lakehouse Workflow** in the sidebar for an overview of how the demo’s data and services fit together.
+
 ## Architecture of the Asterion Racing AI Lakehouse
 
 The logical architecture follows data from source systems through **Ingest**, **Process**, **Catalog**, **Serve Data**, and **Serve AI**. Oracle Autonomous AI Database supplies relational storage and database analytics. Apache Iceberg provides an open table format over data files in OCI Object Storage, with a REST catalog that exposes table metadata to compatible engines. Host initialization and service setup are covered separately in the deployment guide.
@@ -62,6 +64,8 @@ For procurement and logistics, choose scenes such as **Engineering Component Cat
 
 ### Scene Catalog
 
+The standalone workshop includes 19 core exercises.
+
 | Scene | Lakehouse stage | Business outcome | Technology or feature in use |
 | --- | --- | --- | --- |
 | [Batch and File Loading Ingest](?lab=batch-and-file-loading) | Ingest | Load a component master file into Bronze. | Oracle Data Studio Data Load, OCI Object Storage |
@@ -72,8 +76,10 @@ For procurement and logistics, choose scenes such as **Engineering Component Cat
 | [Publish Prepared Data to Iceberg](?lab=load-to-iceberg) | Process | Publish prepared data and verify its table metadata and committed snapshot. | Oracle Data Transforms, Iceberg incremental load, REST catalog |
 | [Data Catalog and Table AI Assist](?lab=data-catalog) | Catalog | Create and verify a reusable view of fuel-pump temperature deviations. | Oracle Data Studio Catalog, Table AI Assist, Oracle SQL |
 | [Engineering Operations Dashboard](?lab=operations-dashboard) | Serve Data | Trace the lap-46 observation to the curated Oracle row. | Relational SQL retrieval, application-side temperature difference |
+| [Supply Operations Dashboard](?lab=supply-operations-dashboard) | Serve Data | Identify components and facilities that need a stock check. | Relational SQL, Oracle AI Vector Search, Oracle JSON Relational Duality Views |
 | [Engineering Component Catalog](?lab=cooling-design-catalog) | Serve Data | Find the specified component and check inventory by facility. | Relational SQL joins, filtering, and aggregation |
 | [Engineering Evidence Search](?lab=thermal-event-monitoring) | Serve Data | Retrieve the report passage and verify it against the source PDF. | Oracle AI Vector Search, in-database text embeddings |
+| [Component Demand Sensing](?lab=component-demand-sensing) | Serve Data | Find candidate components and use engineering bulletins to prioritize stock and sourcing checks. | Oracle AI Vector Search, in-database text embeddings |
 | [Engineering Requirements Network](?lab=engineering-requirements-network) | Serve Data | Trace a design to its part, checks, and test plan. | Oracle SQL Property Graphs, `GRAPH_TABLE`, browser graph visualization |
 | [Kit Logistics Map](?lab=kit-logistics-map) | Serve Data | Review facility capacity, requesting-team density, and a draft kit route. | Oracle Spatial for geographic data and boundary conversion, browser-side `h3-js` and schematic map rendering |
 | [Kit Orders & Fulfillment Flow](?lab=kit-orders-and-fulfillment) | Serve Data | Review a draft order across its relational, JSON, and transfer views. | Oracle JSON Relational Duality Views, Oracle Spatial distance and optional driving-route calculations |
@@ -87,13 +93,9 @@ For procurement and logistics, choose scenes such as **Engineering Component Cat
 - [LiveStack Configuration](?lab=livestack-configuration) explains the readiness indicators and when maintenance is appropriate.
 - [Take It Home (OCI): Deploy Asterion Racing with Terraform](?lab=deploy-livestack-terraform) is a provisional deployment guide. The standalone release and independent-tenancy rehearsal are pending.
 
-### Foundation Event Path (Optional)
+### 75 Minute Engineering Investigation Path
 
-The [Foundation Event Path (75 Minutes)](?lab=foundation-path) follows Anthony Marino’s Foundation Developer Kit. Join this path if you are participating in the Foundation event.
-
-- **F1 — Prepare and explore data.** Prepare the telemetry, verify `AIEL_PUMP_LAPS` in your assigned Oracle schema, and inspect the prepared Select AI Agent’s sourcing lookup. Save the actual view owner and name in the private checkpoint and retain the assigned external catalog reference for F2.
-- **F2 — Build and deploy an agent.** In Oracle AI Data Platform, build a separate agent with document retrieval, Oracle SQL tools, and the prepared ontology. Read the F1 view through the external catalog. Save the editable flow, deployed endpoint, catalog and schema references, and learner scope for F3.
-- **F3 — Extend the F2 agent.** Add a parameterized SQL tool that compares expected kit checks with recorded outcomes. Test and redeploy the same flow to demonstrate complete, missing, and failed inspection cases.
+Follow the [75 Minute Engineering Investigation Path](?lab=foundation-path) to prepare and verify the fuel-pump lap view, compare cooling designs, and check Design B’s sourcing requirements using the prepared Select AI Agent and engineering documents.
 
 ## Learn More
 

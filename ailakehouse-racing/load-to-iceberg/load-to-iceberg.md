@@ -26,16 +26,16 @@ In this scene, you will:
 
 1. In the Asterion Racing sidebar, expand **Process** and select **Load Data to Iceberg Catalog Server**.
 2. Click **Open Data Transforms**.
-3. Sign in with the `PG` username and password displayed under **Login information**, then click **Connect**.
+3. In the Asterion Racing tab, copy the `PG` password under **Login information**. In Data Transforms, sign in as `PG` with the copied password and click **Connect**.
 
    ![Data Transforms access and sign-in](images/task-1-data-transforms-access.png)
 
 ## Task 2: Open the prepared data load
 
 1. From the Data Transforms home page, open **Projects**.
-2. Open the `peakgear` project.
+2. Open the `asterion` project.
 
-   ![Data Transforms Projects with the peakgear project](images/task-2-open-peakgear-project.png)
+   ![Data Transforms Projects with the asterion project](images/task-2-open-peakgear-project.png)
 
 3. In the project resources, open **Data Loads**.
 4. Open `dataLoad`.
@@ -44,9 +44,9 @@ In this scene, you will:
 
 ## Task 3: Inspect the source and target configuration
 
-1. Confirm that the Oracle source schema is `PG` and that `AIEL_PUMP_SOURCE` is selected. The load also includes the inherited `GOLD_PRODUCTS` mapping for component data.
+1. Use the **Name** filter to find `AIEL_PUMP_SOURCE`. Then search for `GOLD_PRODUCTS`. Confirm that both entities use the `PG` source schema and show **Append** under **Target Action**.
 2. Confirm that the Apache Iceberg target uses the prepared `pg-iceberg` connection and the `gold` namespace. Note the telemetry target name if the editor displays it.
-3. Confirm **Iceberg incremental** mode and **Append** for both source mappings.
+3. Confirm **Iceberg incremental** mode.
 
    ![Oracle source mappings and Iceberg Gold target](images/task-3-review-publication-configuration.png)
 
@@ -61,11 +61,11 @@ If the telemetry target already exists, use Task 5 to note its current snapshot 
 
    ![Prepared publication load ready to start](images/task-4-start-publication-load.png)
 
-3. Open the job link and confirm that the job completes successfully.
+3. Open the job link. Refresh **Job Details** periodically until it shows the final status. Allow about two minutes based on the workshop run; your run time may vary. Confirm that the job succeeded.
 
    ![Successful Data Transforms publication job](images/task-4-publication-job-completed.png)
 
-Running **Append** again can add another copy of the source rows. Continue to Task 5 to verify publication in the catalog.
+Check the existing job before considering another run. Repeating **Append** can add another copy of the source rows. Continue to Task 5 to verify publication in the catalog.
 
 ## Task 5: Verify the published Iceberg table metadata
 
@@ -108,7 +108,7 @@ Treat pressure precision as unverified until the published type and value have b
 
 ## Conclusion: Business Outcome
 
-Asterion Racing published prepared Oracle data to Apache Iceberg and verified the telemetry table’s schema and committed snapshot in the Gold catalog. Compatible tools can discover the published table through the shared REST catalog.
+The load publishes prepared Oracle data to Apache Iceberg. Use the Gold catalog metadata to verify the telemetry table’s schema and committed snapshot. Compatible tools can discover the published table through the shared REST catalog.
 
 ## Acknowledgements
 
